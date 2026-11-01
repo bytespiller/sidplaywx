@@ -34,6 +34,7 @@
 #include "../../HvscSupport/Stil/Stil.h"
 #include "../../Util/SimpleSignal/SimpleSignalListener.h"
 
+class FrameEmuPresets;
 class FramePlaybackMods;
 class FramePrefs;
 class FrameTuneInfo;
@@ -85,6 +86,8 @@ public:
     bool TryRegisterMediaKeys(PassKey<FramePrefs>);
     void UnregisterMediaKeys(PassKey<FramePrefs>);
 
+    void TriggerPlayButton(PassKey<FrameEmuPresets>);
+
 private:
     bool TryRestoreMainWindowPositionAndSize();
     void InitSonglengthsDatabase();
@@ -104,7 +107,8 @@ private:
 
     // Edit
     void OpenSearchBar();
-    void OpenPlaybackModFrame();
+    void OpenEmuPresetsFrame();
+    void OpenPlaybackModsFrame();
     void OpenPrefsFrame();
 
     // View
@@ -185,6 +189,7 @@ private:
     bool DoChangePlaylistTrack(const PlaylistTreeModelNode* const targetNode);
 
     void OnButtonPlaybackMod(wxCommandEvent& evt);
+    void OnButtonEmuPresets(wxCommandEvent& evt);
     void OnButtonTuneInfo(wxCommandEvent& evt);
 
     void OnVolumeSlider(wxCommandEvent& evt);
@@ -252,6 +257,7 @@ private:
     std::unique_ptr<wxTimer> _timerRefresh;
     int _canonicalTimerRefreshInterval = TIMER_REFRESH_INTERVAL_IDLE;
 
+    FrameEmuPresets* _frameEmuPresets = nullptr;
     FramePlaybackMods* _framePlaybackMods = nullptr;
     FramePrefs* _framePrefs = nullptr;
     FrameTuneInfo* _frameTuneInfo = nullptr;

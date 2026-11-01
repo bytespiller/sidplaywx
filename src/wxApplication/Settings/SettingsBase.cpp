@@ -1,6 +1,6 @@
 /*
  * This file is part of sidplaywx, a GUI player for Commodore 64 SID music files.
- * Copyright (C) 2021-2025 Jasmin Rutic (bytespiller@gmail.com)
+ * Copyright (C) 2021-2026 Jasmin Rutic (bytespiller@gmail.com)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -60,7 +60,7 @@ namespace Settings
 
 	// Main class -------------------------------------------------
 
-	SettingsBase::SettingsBase(const char* const filename) :
+	SettingsBase::SettingsBase(const wxString& filename) :
 		_filepath(Helpers::Wx::Files::GetConfigFilePath(filename))
 	{
 	}
@@ -143,12 +143,10 @@ namespace Settings
 
 		doc->SetRoot(root);
 
-#ifndef WIN32
 		if (!wxDirExists(_filepath))
 		{
 			wxFileName::Mkdir(wxFileName(_filepath).GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
 		}
-#endif
 
 		return doc->Save(_filepath);
 	}
