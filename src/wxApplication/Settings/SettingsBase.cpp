@@ -60,7 +60,7 @@ namespace Settings
 
 	// Main class -------------------------------------------------
 
-	SettingsBase::SettingsBase(const char* const filename) :
+	SettingsBase::SettingsBase(const wxString& filename) :
 		_filepath(Helpers::Wx::Files::GetConfigFilePath(filename))
 	{
 	}
@@ -143,12 +143,10 @@ namespace Settings
 
 		doc->SetRoot(root);
 
-#ifndef WIN32
 		if (!wxDirExists(_filepath))
 		{
 			wxFileName::Mkdir(wxFileName(_filepath).GetPath(), wxS_DIR_DEFAULT, wxPATH_MKDIR_FULL);
 		}
-#endif
 
 		return doc->Save(_filepath);
 	}

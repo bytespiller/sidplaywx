@@ -35,6 +35,7 @@
 #include "../Config/UIStrings.h"
 #include "../Helpers/DpiSize.h"
 #include "../Helpers/HelpersWx.h"
+#include "../FrameChildren/FrameEmuPresets/FrameEmuPresets.h"
 #include "../FrameChildren/FramePlaybackMods/FramePlaybackMods.h"
 #include "../FrameChildren/FramePrefs/FramePrefs.h"
 #include "../FrameChildren/FrameTuneInfo/FrameTuneInfo.h"
@@ -278,6 +279,11 @@ void FramePlayer::UnregisterMediaKeys(PassKey<FramePrefs>)
     UnregisterMediaKeys();
 }
 
+void FramePlayer::TriggerPlayButton(PassKey<FrameEmuPresets>)
+{
+    OnButtonPlayPause();
+}
+
 void FramePlayer::SetupUiElements()
 {
     assert(!_initialized);
@@ -329,6 +335,7 @@ void FramePlayer::SetupUiElements()
     _ui->btnPrevTrack->Bind(wxEVT_BUTTON, &OnButtonTunePrev, this);
 
     _ui->btnPlaybackMod->Bind(wxEVT_BUTTON, &OnButtonPlaybackMod, this);
+    _ui->btnEmuPresets->Bind(wxEVT_BUTTON, &OnButtonEmuPresets, this);
     _ui->btnTuneInfo->Bind(wxEVT_BUTTON, &OnButtonTuneInfo, this);
 
     _ui->sliderVolume->Bind(wxEVT_SLIDER, &OnVolumeSlider, this); // Reminder: context menu is bound in the FrameElementsPlayer to keep stuff tidy.
@@ -657,7 +664,29 @@ void FramePlayer::OpenSearchBar()
     _ui->searchBar->ToggleVisibility();
 }
 
-void FramePlayer::OpenPlaybackModFrame()
+void FramePlayer::OpenEmuPresetsFrame()
+{
+    // Toggle open-close (if exists)
+    if (_frameEmuPresets != nullptr)
+    {
+        if (_frameEmuPresets->IsVisible())
+        {
+            _frameEmuPresets->Hide();
+        }
+        else
+        {
+            _frameEmuPresets->Show();
+        }
+
+        return;
+    }
+
+    // First-time create
+    _frameEmuPresets = new FrameEmuPresets(this, Strings::EmuPresets::WINDOW_TITLE, wxDefaultPosition, DpiSize(600, 400), _app, *this);
+    _frameEmuPresets->Show();
+}
+
+void FramePlayer::OpenPlaybackModsFrame()
 {
     // Toggle open-close (if exists)
     if (_framePlaybackMods != nullptr)
@@ -681,6 +710,12 @@ void FramePlayer::OpenPlaybackModFrame()
 
 void FramePlayer::OpenPrefsFrame()
 {
+    if (_frameEmuPresets != nullptr)
+    {
+        _frameEmuPresets->Show(false);
+        _frameEmuPresets->ExternalEnableApplyButton({});
+    }
+
     _framePrefs = new FramePrefs(this, Strings::Preferences::WINDOW_TITLE, wxDefaultPosition, DpiSize(480, 600), _app, *this);
     _framePrefs->ShowModal(); // Reminder: this one gets Destroy()-ed, not Close()-d.
 

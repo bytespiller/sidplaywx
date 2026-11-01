@@ -23,7 +23,7 @@
 
 namespace Strings
 {
-	inline constexpr const char* const APP_VERSION_TAG("0.20.2"); // Reminder: don't forget to increase. Also, don't forget the final zero for x.y.0 versions.
+	inline constexpr const char* const APP_VERSION_TAG("0.21.0"); // Reminder: don't forget to increase. Also, don't forget the final zero for x.y.0 versions.
 
 	namespace FramePlayer
 	{
@@ -56,6 +56,7 @@ namespace Strings
 		inline constexpr const char* const MENU_ITEM_FIND_NEXT("Find &Next");
 		inline constexpr const char* const MENU_ITEM_FIND_PREV("Find &Prev");
 		inline constexpr const char* const MENU_ITEM_PLAYBACK_MODS("&Modify Playback");
+		inline constexpr const char* const MENU_ITEM_EMU_PRESETS("&Emulation Presets");
 		inline constexpr const char* const MENU_ITEM_PREFERENCES("&Preferences");
 
 		inline constexpr const char* const MENU_VIEW("&View");
@@ -173,6 +174,29 @@ namespace Strings
 
 		inline constexpr const char* const SPEED_SLIDER("Playback Speed (%)");
 		inline constexpr const char* const SPEED_SLIDER_MENU_ITEM_RESET("Reset to 100%");
+	}
+
+	namespace EmuPresets
+	{
+		inline constexpr const char* const WINDOW_TITLE("Emulation Presets");
+		inline constexpr const char* const SAVE_PROMPT_TITLE("Preset name");
+		inline constexpr const char* const SAVE_PROMPT_DEFAULT_NAME("Custom");
+		inline constexpr const char* const SAVE_PROMPT_CONFIRM_OVERWRITE("Overwrite: %s?");
+		inline constexpr const char* const SAVE_PROMPT_CONFIRM_DELETE("Delete preset: %s?");
+
+		inline constexpr const char* const TOOLTIP_BTN_PRESET_ADD("Save preset");
+		inline constexpr const char* const TOOLTIP_BTN_PRESET_REMOVE("Delete selected preset");
+
+		inline constexpr const char* const TOOLTIP_BTN_APPLY("Apply changes temporarily");
+		inline constexpr const char* const BTN_RESET("Reset");
+		inline constexpr const char* const TOOLTIP_BTN_RESET("Reset back to Preferences values");
+
+		inline constexpr const char* const CAT_COMMON("Common overrides");
+		inline constexpr const char* const CAT_6581("6581 overrides");
+		inline constexpr const char* const CAT_8580("8580 overrides");
+
+		inline constexpr const char* const OPT_DISABLED("Disabled"); // 0
+		inline constexpr const char* const OPT_ENABLED("Enabled");   // 1
 	}
 
 	namespace TuneInfo
