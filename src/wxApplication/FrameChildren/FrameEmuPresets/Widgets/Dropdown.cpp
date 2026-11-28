@@ -31,6 +31,7 @@ namespace FrameElements
 
 		// Dropdown
 		_dropdown = static_cast<wxChoice*>(sizerWidget->Add(new wxChoice(parent, wxID_ANY, wxDefaultPosition, wxDefaultSize, choices), 1, 0, 0)->GetWindow());
+		_dropdown->Bind(wxEVT_CHOICE, [this](wxCommandEvent& /*evt*/){ FilterWidgetBase::NotifyOrganicValueChange(); });
 
 		// Initial state
 		SetValue(initialValue);

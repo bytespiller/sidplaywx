@@ -21,6 +21,7 @@
 namespace FrameElements
 {
 	wxDEFINE_EVENT(wxEVT_FILTER_WIDGET_TOGGLED, wxCommandEvent);
+	wxDEFINE_EVENT(wxEVT_FILTER_WIDGET_CHANGED, wxCommandEvent);
 
 	FilterWidgetBase::FilterWidgetBase(const char* uid, const wxString& label, const wxString& tooltip, wxWindow* parent) :
 		wxEvtHandler(),
@@ -61,6 +62,13 @@ namespace FrameElements
 
 		wxCommandEvent* event = new wxCommandEvent(wxEVT_FILTER_WIDGET_TOGGLED);
 		event->SetInt(_chkEnabled->GetValue());
+		event->SetClientData(static_cast<void*>(this));
+		QueueEvent(event);
+	}
+
+	void FilterWidgetBase::NotifyOrganicValueChange()
+	{
+		wxCommandEvent* event = new wxCommandEvent(wxEVT_FILTER_WIDGET_CHANGED);
 		event->SetClientData(static_cast<void*>(this));
 		QueueEvent(event);
 	}

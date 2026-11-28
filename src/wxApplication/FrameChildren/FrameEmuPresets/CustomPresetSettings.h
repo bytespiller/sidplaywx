@@ -19,10 +19,25 @@
 #pragma once
 
 #include "../../Settings/SettingsBase.h"
-#include "../../Config/AppSettings.h" // TODO: migrate
+#include "../../Config/AppSettings.h"
 
 namespace Settings
 {
+	enum class CustomPreset_DefaultC64Model
+	{
+		Force_PAL,
+		Force_NTSC,
+		Force_Old_NTSC,
+		Force_Drean,
+		Force_PAL_M
+	};
+
+	enum class CustomPreset_DefaultSidModel
+	{
+		Force_MOS6581,
+		Force_MOS8580
+	};
+
 	class CustomPresetSettings : public SettingsBase
 	{
 	public:
@@ -34,11 +49,11 @@ namespace Settings
 	public:
 		std::vector<Option> GetDefaultSettings() const override
 		{
-			return // TODO: migrate
+			return
 			{
 				// Common
-				DefaultOption(AppSettings::ID::DefaultC64Model, static_cast<int>(AppSettings::DefaultC64Model::Prefer_PAL)),
-				DefaultOption(AppSettings::ID::DefaultSidModel, static_cast<int>(AppSettings::DefaultSidModel::Prefer_MOS6581)),
+				DefaultOption(AppSettings::ID::DefaultC64Model, static_cast<int>(CustomPreset_DefaultC64Model::Force_PAL)),
+				DefaultOption(AppSettings::ID::DefaultSidModel, static_cast<int>(CustomPreset_DefaultSidModel::Force_MOS6581)),
 				DefaultOption(AppSettings::ID::CombinedWaveformsStrength, static_cast<int>(AppSettings::CombinedWaveformsStrength::AVERAGE)),
 				DefaultOption(AppSettings::ID::DacLeakage, 1.0),
 

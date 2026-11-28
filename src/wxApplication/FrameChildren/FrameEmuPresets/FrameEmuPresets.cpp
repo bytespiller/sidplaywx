@@ -18,7 +18,6 @@
 
 #include "FrameEmuPresets.h"
 #include "../../MyApp.h"
-#include "../../Config/UIStrings.h"
 #include "../../../Util/HelpersGeneral.h"
 #include "../../../wxApplication/Helpers/HelpersWx.h"
 #include <wx/dir.h>
@@ -50,20 +49,35 @@ FrameEmuPresets::FrameEmuPresets(wxWindow* parent, const wxString& title, const 
     _ui->btnPresetAdd->Bind(wxEVT_BUTTON, [this](wxCommandEvent& /*evt*/) { SaveAs(); });
     _ui->btnPresetRemove->Bind(wxEVT_BUTTON, [this](wxCommandEvent& /*evt*/) { RemovePreset(); });
 
-    _ui->presetsList->Bind(wxEVT_LISTBOX_DCLICK, [this](wxCommandEvent& evt) { LoadOrResetPreset(evt.GetString()); });
+    _ui->btnReset->Bind(wxEVT_BUTTON, [this](wxCommandEvent& /*evt*/) { ResetPreset(); });
+    _ui->btnApply->Bind(wxEVT_BUTTON, [this](wxCommandEvent& /*evt*/)
+    {
+        Apply();
+        _ui->btnApply->Enable(false);
+    });
+
+    _ui->presetsList->Bind(wxEVT_LISTBOX_DCLICK, [this](wxCommandEvent& evt) { LoadPreset(evt.GetString()); });
     _ui->presetsList->Bind(wxEVT_KEY_DOWN, [this](wxKeyEvent& evt)
     {
         const int key = evt.GetKeyCode();
         if (key == WXK_RETURN || key == WXK_NUMPAD_ENTER)
         {
-            LoadOrResetPreset(_ui->presetsList->GetStringSelection());
+            LoadPreset(_ui->presetsList->GetStringSelection());
             return;
         }
         evt.Skip();
     });
     _ui->presetsList->Bind(wxEVT_LISTBOX, [this](wxCommandEvent& evt) { _ui->btnPresetRemove->Enable(!evt.GetString().IsEmpty()); });
 
+    for (FrameElements::FilterWidgetBase* const widget : _ui->GetAllWidgets())
+    {
+        widget->Bind(FrameElements::wxEVT_FILTER_WIDGET_TOGGLED, [this](wxCommandEvent& event) { SetDirty(DirtyFlag::Unsaved); event.Skip(); });
+        widget->Bind(FrameElements::wxEVT_FILTER_WIDGET_CHANGED, [this](wxCommandEvent& event) { SetDirty(DirtyFlag::Unsaved); event.Skip(); });
+    }
+
     Bind(wxEVT_CHAR_HOOK, &OnCharHook, this);
+
+    _app.CallAfter([this](){ SetDirty(DirtyFlag::Defaults); }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
 }
 
 bool FrameEmuPresets::Show(bool show)
@@ -131,9 +145,9 @@ void FrameEmuPresets::SaveAs()
     wxTextEntryDialog dlg
     (
         this,
-        "Preset name", // TODO: UIStrings
+        Strings::EmuPresets::SAVE_PROMPT_TITLE,
         wxGetStockLabel(wxID_SAVEAS, wxSTOCK_NOFLAGS),
-        "Custom" // TODO: UIStrings
+        Strings::EmuPresets::SAVE_PROMPT_DEFAULT_NAME
     );
 
     if (dlg.ShowModal() != wxID_OK)
@@ -163,7 +177,7 @@ void FrameEmuPresets::SaveAs()
 
     if (filepath.Exists())
     {
-        const wxString prompt = wxString::Format("Overwrite: %s?", filename.Mid(0, filename.Length() - Helpers::Wx::Files::FILE_EXTENSION_XML.length())); // TODO: UIStrings
+        const wxString prompt = wxString::Format(Strings::EmuPresets::SAVE_PROMPT_CONFIRM_OVERWRITE, filename.Mid(0, filename.Length() - Helpers::Wx::Files::FILE_EXTENSION_XML.length()));
         const int answer = wxMessageBox(prompt, wxGetStockLabel(wxID_SAVEAS, wxSTOCK_NOFLAGS), wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this);
         if (answer != wxYES)
         {
@@ -184,47 +198,7 @@ void FrameEmuPresets::SaveAs()
 
     settings.TrySave();
     RefreshPresetsList();
-}
-
-void FrameEmuPresets::LoadOrResetPreset(const wxString& name)
-{
-    const bool diskPreset = !name.IsEmpty();
-    _ui->btnPresetRemove->Enable(diskPreset);
-
-    wxFileName filepath;
-    if (diskPreset)
-    {
-        filepath = GetRootSavePath();
-        filepath.AppendDir(DIR_USER_PRESETS);
-        filepath.SetFullName(wxString::Format("%s%s", name, Helpers::Wx::Files::FILE_EXTENSION_XML));
-
-        if (!filepath.Exists())
-        {
-            wxMessageBox(Strings::Common::GENERIC_NOT_FOUND, Strings::EmuPresets::WINDOW_TITLE, wxICON_ERROR);
-            return;
-        }
-    }
-
-    Settings::CustomPresetSettings settings(filepath.GetFullPath());
-    if (diskPreset)
-    {
-        SetTitle(wxString::Format("%s - %s", Strings::EmuPresets::WINDOW_TITLE, name));
-        settings.TryLoad(settings.GetDefaultSettings());
-    }
-    else
-    {
-        SetTitle(Strings::EmuPresets::WINDOW_TITLE);
-    }
-
-    for (FrameElements::FilterWidgetBase* const widget : _ui->GetAllWidgets())
-    {
-        Settings::Option* option = settings.GetOption(widget->GetUid());
-        widget->Enable(option != nullptr && !option->IsUnchangedDefault());
-        if (option != nullptr)
-        {
-            widget->SetValue(option->GetValue());
-        }
-    }
+    SetDirty(DirtyFlag::Loaded);
 }
 
 void FrameEmuPresets::RemovePreset()
@@ -235,7 +209,7 @@ void FrameEmuPresets::RemovePreset()
         return;
     }
 
-    const wxString prompt = wxString::Format("Delete preset: %s?", name); // TODO: UIStrings
+    const wxString prompt = wxString::Format(Strings::EmuPresets::SAVE_PROMPT_CONFIRM_DELETE, name);
     const int answer = wxMessageBox(prompt, wxGetStockLabel(wxID_DELETE, wxSTOCK_NOFLAGS), wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION, this);
     if (answer != wxYES)
     {
@@ -257,4 +231,160 @@ void FrameEmuPresets::RemovePreset()
         _ui->btnPresetRemove->Enable(false);
         RefreshPresetsList();
     }
+
+    SetDirty(DirtyFlag::Unsaved);
+}
+
+void FrameEmuPresets::Apply()
+{
+    Settings::AppSettings defaults;
+    defaults.TryLoad(defaults.GetDefaultSettings());
+
+    for (FrameElements::FilterWidgetBase* const widget : _ui->GetAllWidgets())
+    {
+        if (widget->IsEnabled())
+        {
+            _app.currentSettings->GetOption(widget->GetUid())->UpdateValue(widget->GetValue());
+        }
+        else
+        {
+            Settings::Option* defaultOption = defaults.GetOption(widget->GetUid());
+            if (defaultOption != nullptr)
+            {
+                if (defaultOption->name.IsSameAs(Settings::AppSettings::ID::DefaultC64Model))
+                {
+                    const Settings::CustomPreset_DefaultC64Model sel = static_cast<Settings::CustomPreset_DefaultC64Model>(std::get<int>(widget->GetValue()));
+                    switch (sel)
+                    {
+                        case Settings::CustomPreset_DefaultC64Model::Force_PAL:
+                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_PAL));
+                            break;
+                        case Settings::CustomPreset_DefaultC64Model::Force_NTSC:
+                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_NTSC));
+                            break;
+                        case Settings::CustomPreset_DefaultC64Model::Force_Old_NTSC:
+                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_Old_NTSC));
+                            break;
+                        case Settings::CustomPreset_DefaultC64Model::Force_Drean:
+                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_Drean));
+                            break;
+                        case Settings::CustomPreset_DefaultC64Model::Force_PAL_M:
+                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_PAL_M));
+                            break;
+                        default:
+                            throw Strings::Internal::UNHANDLED_SWITCH_CASE;
+                    }
+                }
+                else if (defaultOption->name.IsSameAs(Settings::AppSettings::ID::DefaultSidModel))
+                {
+                    const Settings::CustomPreset_DefaultSidModel sel = static_cast<Settings::CustomPreset_DefaultSidModel>(std::get<int>(widget->GetValue()));
+                    switch (sel)
+                    {
+                        case Settings::CustomPreset_DefaultSidModel::Force_MOS6581:
+                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultSidModel::Force_MOS6581));
+                            break;
+                        case Settings::CustomPreset_DefaultSidModel::Force_MOS8580:
+                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultSidModel::Force_MOS8580));
+                            break;
+                        default:
+                            throw Strings::Internal::UNHANDLED_SWITCH_CASE;
+                    }
+                }
+                else
+                {
+                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(*defaultOption);
+                }
+            }
+        }
+    }
+
+    // Apply applicable settings
+    _app.ReapplyPlaybackSettings();
+
+    // Restore defaults (but don't apply them) so that our preset values remain ephemeral
+    _app.currentSettings->TryLoad(_app.currentSettings->GetDefaultSettings());
+}
+
+void FrameEmuPresets::LoadPreset(const wxString& name)
+{
+    wxFileName filepath(GetRootSavePath());
+    filepath.AppendDir(DIR_USER_PRESETS);
+    filepath.SetFullName(wxString::Format("%s%s", name, Helpers::Wx::Files::FILE_EXTENSION_XML));
+
+    Settings::CustomPresetSettings settings(filepath.GetFullPath());
+    const bool exists = settings.TryLoad(settings.GetDefaultSettings());
+
+    _ui->btnPresetRemove->Enable(exists);
+
+    if (!exists)
+    {
+        wxMessageBox(Strings::Common::GENERIC_NOT_FOUND, Strings::EmuPresets::WINDOW_TITLE, wxICON_ERROR);
+        return;
+    }
+
+    if (_dirty && !ConfirmDiscard())
+    {
+        return;
+    }
+
+    for (FrameElements::FilterWidgetBase* const widget : _ui->GetAllWidgets())
+    {
+        Settings::Option* option = settings.GetOption(widget->GetUid());
+        widget->Enable(option != nullptr && !option->IsUnchangedDefault());
+
+        if (option != nullptr)
+        {
+            widget->SetValue(option->GetValue());
+        }
+    }
+
+    Apply();
+
+    _activePresetName = name;
+    _app.CallAfter([this](){ SetDirty(DirtyFlag::Loaded); }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
+}
+
+void FrameEmuPresets::ResetPreset()
+{
+    if (_dirty && !ConfirmDiscard())
+    {
+        return;
+    }
+
+    _ui->btnPresetRemove->Enable(false);
+
+    for (FrameElements::FilterWidgetBase* const widget : _ui->GetAllWidgets())
+    {
+        widget->Enable(false);
+    }
+
+    Apply();
+
+    _activePresetName = Strings::EmuPresets::SAVE_PROMPT_DEFAULT_NAME;
+    _app.CallAfter([this](){ SetDirty(DirtyFlag::Defaults); }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
+}
+
+void FrameEmuPresets::SetDirty(DirtyFlag flag)
+{
+    _ui->btnApply->Enable(flag == DirtyFlag::Unsaved);
+    _ui->btnReset->Enable(flag != DirtyFlag::Defaults);
+
+    _dirty = flag == DirtyFlag::Unsaved;
+
+    switch (flag)
+    {
+        case DirtyFlag::Defaults:
+            SetTitle(Strings::EmuPresets::WINDOW_TITLE);
+            break;
+        case DirtyFlag::Loaded:
+           SetTitle(wxString::Format("%s - %s", Strings::EmuPresets::WINDOW_TITLE, _activePresetName));
+            break;
+        default:
+            SetTitle(wxString::Format("%s - %s*", Strings::EmuPresets::WINDOW_TITLE, _activePresetName));
+    }
+}
+
+bool FrameEmuPresets::ConfirmDiscard()
+{
+    return wxMessageBox(Strings::EmuPresets::DISCARD_PROMPT, wxGetStockLabel(wxID_OPEN, wxSTOCK_NOFLAGS), wxYES_NO | wxICON_QUESTION, this) == wxYES;
 }

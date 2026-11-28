@@ -52,6 +52,7 @@ namespace FrameElements
 		_slider->Bind(wxEVT_SLIDER, [this](wxCommandEvent& event)
 		{
 			_spinCtrl->SetValue(event.GetInt() / 100.0);
+			FilterWidgetBase::NotifyOrganicValueChange();
 		});
 
 		// Spin ctrl
@@ -61,6 +62,7 @@ namespace FrameElements
 		_spinCtrl->Bind(wxEVT_SPINCTRLDOUBLE, [this](wxSpinDoubleEvent& event)
 		{
 			_slider->SetValue(event.GetValue() * 100);
+			FilterWidgetBase::NotifyOrganicValueChange();
 		});
 
 		_spinCtrl->Bind(wxEVT_TEXT_ENTER, [this](wxCommandEvent&)
@@ -69,6 +71,7 @@ namespace FrameElements
 			if (_spinCtrl->GetTextValue().ToDouble(&val)) // The spin control gets updated internally on focus loss only, so we have to use this workaround (or fake the focus loss).
 			{
 				SetValue(val); // Update both the spinCtrl internally and the slider.
+				FilterWidgetBase::NotifyOrganicValueChange();
 			}
 		});
 

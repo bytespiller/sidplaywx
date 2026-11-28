@@ -25,10 +25,23 @@
 
 #include "ElementsEmuPresets.h"
 #include "CustomPresetSettings.h"
+#include "../../Config/UIStrings.h"
 
 #include <memory>
 
 class MyApp;
+
+enum class DirtyFlag
+{
+    /// @brief Defaults loaded (nothing to reset or apply).
+    Defaults,
+
+    /// @brief Custom preset loaded (nothing to apply).
+    Loaded,
+
+    /// @brief Has unsaved modified changes (for apply or reset).
+    Unsaved
+};
 
 class FrameEmuPresets : public wxDialog
 {
@@ -45,14 +58,21 @@ private:
 
     void RefreshPresetsList();
     void SaveAs();
-
-    /// @brief Loads preset from disk if name is not empty, otherwise resets the controls to default values.
-    void LoadOrResetPreset(const wxString& name = wxEmptyString);
-
     void RemovePreset();
+
+    void Apply();
+    void LoadPreset(const wxString& name);
+    void ResetPreset();
+
+    void SetDirty(DirtyFlag flag);
+
+    bool ConfirmDiscard();
 
 private:
     MyApp& _app;
     wxPanel* _panel;
     std::unique_ptr<FrameElements::ElementsEmuPresets> _ui;
+
+    bool _dirty = false;
+    wxString _activePresetName{Strings::EmuPresets::SAVE_PROMPT_DEFAULT_NAME};
 };

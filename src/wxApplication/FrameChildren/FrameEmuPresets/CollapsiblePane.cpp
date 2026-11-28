@@ -29,7 +29,7 @@ namespace FrameElements
 		_collpane = new wxCollapsiblePane(parent, wxID_ANY, _caption);
 		sizer->Add(_collpane, 0, wxEXPAND | wxALL);
 
-		_collpane->Bind(wxEVT_COLLAPSIBLEPANE_CHANGED, [parent](wxCollapsiblePaneEvent &) { parent->Layout(); });
+		_collpane->Bind(wxEVT_COLLAPSIBLEPANE_CHANGED, [parent](wxCollapsiblePaneEvent& event) { parent->Layout(); event.Skip(); });
 		_collpane->GetPane()->SetSizer(new wxBoxSizer(wxVERTICAL));
 
 		// Add internal padding
@@ -48,7 +48,7 @@ namespace FrameElements
 		for (auto& widget : widgets)
 		{
 			_widgets.emplace_back(std::move(widget));
-			_widgets.back()->Bind(wxEVT_FILTER_WIDGET_TOGGLED, [this](wxCommandEvent& /*event*/)
+			_widgets.back()->Bind(wxEVT_FILTER_WIDGET_TOGGLED, [this](wxCommandEvent& event)
 			{
 				const int sum = GetEnabledWidgetsCount();
 				if (sum == 0)
@@ -59,6 +59,8 @@ namespace FrameElements
 				{
 					SetCaption(wxString::Format("%s (%i)", GetCanonicalCaption(), sum));
 				}
+
+				event.Skip();
 			});
 		}
 

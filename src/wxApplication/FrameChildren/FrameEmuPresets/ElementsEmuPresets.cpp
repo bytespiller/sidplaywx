@@ -209,8 +209,8 @@ namespace FrameElements
 		std::vector<FrameElements::FilterWidgetBase*> widgets;
 		for (FrameElements::CollapsiblePane* pane : _widgetHolders)
 		{
-			auto paneWidgets = pane->GetAllWidgets();
-			widgets.insert(widgets.end(), paneWidgets.begin(), paneWidgets.end());
+			const std::vector<FrameElements::FilterWidgetBase*>& paneWidgets = pane->GetAllWidgets();
+			widgets.insert(widgets.cend(), paneWidgets.cbegin(), paneWidgets.cend());
 		}
 		return widgets;
 	}

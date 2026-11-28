@@ -29,6 +29,7 @@
 namespace FrameElements
 {
 	wxDECLARE_EVENT(wxEVT_FILTER_WIDGET_TOGGLED, wxCommandEvent);
+	wxDECLARE_EVENT(wxEVT_FILTER_WIDGET_CHANGED, wxCommandEvent);
 
 	class FilterWidgetBase : public wxEvtHandler
 	{
@@ -45,7 +46,10 @@ namespace FrameElements
 
 	public:
 		virtual Settings::Option::Var GetValue() const = 0;
-		virtual void SetValue(Settings::Option::Var) = 0;
+		virtual void SetValue(Settings::Option::Var /*value*/) = 0;
+
+	protected:
+		void NotifyOrganicValueChange();
 
 	protected:
 		wxCheckBox* _chkEnabled;

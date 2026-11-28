@@ -179,6 +179,11 @@ namespace Strings
 	namespace EmuPresets
 	{
 		inline constexpr const char* const WINDOW_TITLE("Emulation Presets");
+		inline constexpr const char* const SAVE_PROMPT_TITLE("Preset name");
+		inline constexpr const char* const SAVE_PROMPT_DEFAULT_NAME("Custom");
+		inline constexpr const char* const SAVE_PROMPT_CONFIRM_OVERWRITE("Overwrite: %s?");
+		inline constexpr const char* const SAVE_PROMPT_CONFIRM_DELETE("Delete preset: %s?");
+		inline constexpr const char* const DISCARD_PROMPT("Discard unsaved changes?");
 		inline constexpr const char* const BTN_RESET("Reset");
 
 		inline constexpr const char* const CAT_COMMON("Common overrides");
