@@ -172,9 +172,11 @@ namespace FrameElements
 
 			// Preset buttons
 			btnPresetAdd = new wxBitmapButton(&_parentPanel, wxID_ANY, wxArtProvider::GetBitmap(wxART_PLUS, wxART_BUTTON));
+			btnPresetAdd->SetToolTip(Strings::EmuPresets::TOOLTIP_BTN_PRESET_ADD);
 			sizerButtons->Add(btnPresetAdd, wxSizerFlags().Center().Border(wxRIGHT));
 
 			btnPresetRemove = new wxBitmapButton(&_parentPanel, wxID_ANY, wxArtProvider::GetBitmap(wxART_MINUS, wxART_BUTTON));
+			btnPresetRemove->SetToolTip(Strings::EmuPresets::TOOLTIP_BTN_PRESET_REMOVE);
 			btnPresetRemove->Disable();
 			sizerButtons->Add(btnPresetRemove, wxSizerFlags().Center());
 
@@ -182,9 +184,11 @@ namespace FrameElements
 
 			// Dialog buttons
 			btnReset = new wxButton(&_parentPanel, wxID_RESET, Strings::EmuPresets::BTN_RESET);
+			btnReset->SetToolTip(Strings::EmuPresets::TOOLTIP_BTN_RESET);
 			sizerButtons->Add(btnReset, wxSizerFlags().Center().Border(wxRIGHT));
 
 			btnApply = new wxButton(&_parentPanel, wxID_APPLY);
+			btnApply->SetToolTip(Strings::EmuPresets::TOOLTIP_BTN_APPLY);
 			sizerButtons->Add(btnApply, wxSizerFlags().Center());
     	}
 

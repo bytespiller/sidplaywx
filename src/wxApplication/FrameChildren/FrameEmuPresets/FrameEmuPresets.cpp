@@ -34,9 +34,10 @@ namespace
     }
 }
 
-FrameEmuPresets::FrameEmuPresets(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app)
+FrameEmuPresets::FrameEmuPresets(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app, FramePlayer& framePlayer)
     : wxDialog(parent, wxID_ANY, title, pos, size, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER | wxSTAY_ON_TOP),
-    _app(app)
+    _app(app),
+    _framePlayer(framePlayer)
 {
     SetFont(wxFont(11, wxFONTFAMILY_DEFAULT, wxFONTSTYLE_NORMAL, wxFONTWEIGHT_NORMAL));
 
@@ -75,7 +76,11 @@ FrameEmuPresets::FrameEmuPresets(wxWindow* parent, const wxString& title, const 
 
     Bind(wxEVT_CHAR_HOOK, &OnCharHook, this);
 
-    _app.CallAfter([this](){ SetDirty(DirtyFlag::Defaults); }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
+    _app.CallAfter([this]()
+    {
+        SetDirty(DirtyFlag::Defaults);
+        _ui->btnApply->Enable(false);
+    }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
 }
 
 bool FrameEmuPresets::Show(bool show)
@@ -237,69 +242,78 @@ void FrameEmuPresets::RemovePreset()
 
 void FrameEmuPresets::Apply()
 {
+    const bool wasPlaying = _app.GetPlaybackInfo().GetState() == PlaybackController::State::Playing;
+
     Settings::AppSettings defaults;
     defaults.TryLoad(defaults.GetDefaultSettings());
 
     for (FrameElements::FilterWidgetBase* const widget : _ui->GetAllWidgets())
     {
-        if (widget->IsEnabled())
+        Settings::Option* defaultOption = defaults.GetOption(widget->GetUid());
+        if (defaultOption == nullptr)
         {
-            _app.currentSettings->GetOption(widget->GetUid())->UpdateValue(widget->GetValue());
+            continue;
+        }
+
+        if (!widget->IsEnabled())
+        {
+            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(*defaultOption);
+            continue;
+        }
+
+        if (defaultOption->name.IsSameAs(Settings::AppSettings::ID::DefaultC64Model))
+        {
+            const Settings::CustomPreset_DefaultC64Model sel = static_cast<Settings::CustomPreset_DefaultC64Model>(std::get<int>(widget->GetValue()));
+            switch (sel)
+            {
+                case Settings::CustomPreset_DefaultC64Model::Force_PAL:
+                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_PAL));
+                    break;
+                case Settings::CustomPreset_DefaultC64Model::Force_NTSC:
+                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_NTSC));
+                    break;
+                case Settings::CustomPreset_DefaultC64Model::Force_Old_NTSC:
+                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_Old_NTSC));
+                    break;
+                case Settings::CustomPreset_DefaultC64Model::Force_Drean:
+                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_Drean));
+                    break;
+                case Settings::CustomPreset_DefaultC64Model::Force_PAL_M:
+                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_PAL_M));
+                    break;
+                default:
+                    throw Strings::Internal::UNHANDLED_SWITCH_CASE;
+            }
+        }
+        else if (defaultOption->name.IsSameAs(Settings::AppSettings::ID::DefaultSidModel))
+        {
+            const Settings::CustomPreset_DefaultSidModel sel = static_cast<Settings::CustomPreset_DefaultSidModel>(std::get<int>(widget->GetValue()));
+            switch (sel)
+            {
+                case Settings::CustomPreset_DefaultSidModel::Force_MOS6581:
+                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultSidModel::Force_MOS6581));
+                    break;
+                case Settings::CustomPreset_DefaultSidModel::Force_MOS8580:
+                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultSidModel::Force_MOS8580));
+                    break;
+                default:
+                    throw Strings::Internal::UNHANDLED_SWITCH_CASE;
+            }
         }
         else
         {
-            Settings::Option* defaultOption = defaults.GetOption(widget->GetUid());
-            if (defaultOption != nullptr)
-            {
-                if (defaultOption->name.IsSameAs(Settings::AppSettings::ID::DefaultC64Model))
-                {
-                    const Settings::CustomPreset_DefaultC64Model sel = static_cast<Settings::CustomPreset_DefaultC64Model>(std::get<int>(widget->GetValue()));
-                    switch (sel)
-                    {
-                        case Settings::CustomPreset_DefaultC64Model::Force_PAL:
-                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_PAL));
-                            break;
-                        case Settings::CustomPreset_DefaultC64Model::Force_NTSC:
-                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_NTSC));
-                            break;
-                        case Settings::CustomPreset_DefaultC64Model::Force_Old_NTSC:
-                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_Old_NTSC));
-                            break;
-                        case Settings::CustomPreset_DefaultC64Model::Force_Drean:
-                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_Drean));
-                            break;
-                        case Settings::CustomPreset_DefaultC64Model::Force_PAL_M:
-                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultC64Model::Force_PAL_M));
-                            break;
-                        default:
-                            throw Strings::Internal::UNHANDLED_SWITCH_CASE;
-                    }
-                }
-                else if (defaultOption->name.IsSameAs(Settings::AppSettings::ID::DefaultSidModel))
-                {
-                    const Settings::CustomPreset_DefaultSidModel sel = static_cast<Settings::CustomPreset_DefaultSidModel>(std::get<int>(widget->GetValue()));
-                    switch (sel)
-                    {
-                        case Settings::CustomPreset_DefaultSidModel::Force_MOS6581:
-                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultSidModel::Force_MOS6581));
-                            break;
-                        case Settings::CustomPreset_DefaultSidModel::Force_MOS8580:
-                            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultSidModel::Force_MOS8580));
-                            break;
-                        default:
-                            throw Strings::Internal::UNHANDLED_SWITCH_CASE;
-                    }
-                }
-                else
-                {
-                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(*defaultOption);
-                }
-            }
+            _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(widget->GetValue());
         }
     }
 
     // Apply applicable settings
     _app.ReapplyPlaybackSettings();
+
+    // Auto-restart playback if needed
+    if (wasPlaying && _app.GetPlaybackInfo().GetState() != PlaybackController::State::Playing)
+    {
+        _framePlayer.TriggerPlayButton({});
+    }
 
     // Restore defaults (but don't apply them) so that our preset values remain ephemeral
     _app.currentSettings->TryLoad(_app.currentSettings->GetDefaultSettings());
@@ -341,7 +355,11 @@ void FrameEmuPresets::LoadPreset(const wxString& name)
     Apply();
 
     _activePresetName = name;
-    _app.CallAfter([this](){ SetDirty(DirtyFlag::Loaded); }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
+    _app.CallAfter([this]()
+    {
+        SetDirty(DirtyFlag::Loaded);
+        _ui->btnApply->Enable(false); // Auto-applied on load
+    }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
 }
 
 void FrameEmuPresets::ResetPreset()
@@ -361,15 +379,23 @@ void FrameEmuPresets::ResetPreset()
     Apply();
 
     _activePresetName = Strings::EmuPresets::SAVE_PROMPT_DEFAULT_NAME;
-    _app.CallAfter([this](){ SetDirty(DirtyFlag::Defaults); }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
+    _app.CallAfter([this]()
+    {
+        SetDirty(DirtyFlag::Defaults);
+        _ui->btnApply->Enable(false);
+    }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
 }
 
 void FrameEmuPresets::SetDirty(DirtyFlag flag)
 {
-    _ui->btnApply->Enable(flag == DirtyFlag::Unsaved);
-    _ui->btnReset->Enable(flag != DirtyFlag::Defaults);
-
     _dirty = flag == DirtyFlag::Unsaved;
+
+    if (_dirty)
+    {
+        _ui->btnApply->Enable();
+    }
+
+    _ui->btnReset->Enable(flag != DirtyFlag::Defaults);
 
     switch (flag)
     {

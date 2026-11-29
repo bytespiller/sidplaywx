@@ -279,6 +279,11 @@ void FramePlayer::UnregisterMediaKeys(PassKey<FramePrefs>)
     UnregisterMediaKeys();
 }
 
+void FramePlayer::TriggerPlayButton(PassKey<FrameEmuPresets>)
+{
+    OnButtonPlayPause();
+}
+
 void FramePlayer::SetupUiElements()
 {
     assert(!_initialized);
@@ -676,7 +681,7 @@ void FramePlayer::OpenEmuPresetsFrame()
     }
 
     // First-time create
-    _frameEmuPresets = new FrameEmuPresets(this, Strings::EmuPresets::WINDOW_TITLE, wxDefaultPosition, DpiSize(600, 400), _app);
+    _frameEmuPresets = new FrameEmuPresets(this, Strings::EmuPresets::WINDOW_TITLE, wxDefaultPosition, DpiSize(600, 400), _app, *this);
     _frameEmuPresets->Show();
 }
 

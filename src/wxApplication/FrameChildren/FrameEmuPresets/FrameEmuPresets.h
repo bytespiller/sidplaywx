@@ -53,7 +53,7 @@ public:
 
 public:
     FrameEmuPresets() = delete;
-    FrameEmuPresets(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app);
+    FrameEmuPresets(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app, FramePlayer& framePlayer);
 
 public:
     bool Show(bool show = true) override;
@@ -76,6 +76,7 @@ private:
 
 private:
     MyApp& _app;
+    FramePlayer& _framePlayer;
     wxPanel* _panel;
     std::unique_ptr<FrameElements::ElementsEmuPresets> _ui;
 

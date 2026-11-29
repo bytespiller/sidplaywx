@@ -86,6 +86,8 @@ public:
     bool TryRegisterMediaKeys(PassKey<FramePrefs>);
     void UnregisterMediaKeys(PassKey<FramePrefs>);
 
+    void TriggerPlayButton(PassKey<FrameEmuPresets>);
+
 private:
     bool TryRestoreMainWindowPositionAndSize();
     void InitSonglengthsDatabase();
