@@ -18,6 +18,7 @@
 
 #include "FrameEmuPresets.h"
 #include "../../MyApp.h"
+#include "../../FramePlayer/FramePlayer.h"
 #include "../../../Util/HelpersGeneral.h"
 #include "../../../wxApplication/Helpers/HelpersWx.h"
 #include <wx/dir.h>
@@ -41,9 +42,6 @@ FrameEmuPresets::FrameEmuPresets(wxWindow* parent, const wxString& title, const 
 
     _panel = new wxPanel(this, wxID_ANY);
     _ui = std::make_unique<FrameElements::ElementsEmuPresets>(*_panel);
-
-    // Configure UI
-    UpdateUiState(); // TODO: get rid of this if unused
 
     // *** Bindings ***
     _ui->btnPresetAdd->Bind(wxEVT_BUTTON, [this](wxCommandEvent& /*evt*/) { SaveAs(); });
@@ -83,20 +81,22 @@ FrameEmuPresets::FrameEmuPresets(wxWindow* parent, const wxString& title, const 
 bool FrameEmuPresets::Show(bool show)
 {
     const bool retval = wxDialog::Show(show);
-    UpdateUiState();
     RefreshPresetsList();
     return retval;
 }
 
-void FrameEmuPresets::UpdateUiState() // TODO: remove me?
+void FrameEmuPresets::ExternalEnableApplyButton(PassKey<FramePlayer>)
 {
-    // Reminder: don't call this from thread context (e.g., EmitSignal initiated from the seek callback).
-    if (!wxIsMainThread())
+    if (!_dirty && _activePresetName.IsEmpty())
     {
         return;
     }
 
-    //const PlaybackController& playback = _app.GetPlaybackInfo();
+    const auto& widgets = _ui->GetAllWidgets();
+    if (_dirty || std::any_of(widgets.cbegin(), widgets.cend(), [](const FrameElements::FilterWidgetBase* const widget){ return widget->IsEnabled(); }))
+    {
+        _ui->btnApply->Enable();
+    }
 }
 
 void FrameEmuPresets::OnCharHook(wxKeyEvent& evt)

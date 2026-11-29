@@ -30,6 +30,7 @@
 #include <memory>
 
 class MyApp;
+class FramePlayer;
 
 enum class DirtyFlag
 {
@@ -43,17 +44,22 @@ enum class DirtyFlag
     Unsaved
 };
 
+
 class FrameEmuPresets : public wxDialog
 {
+public:
+    template <typename T>
+    class PassKey { friend T; PassKey() {} PassKey(PassKey const&) {} };
+
 public:
     FrameEmuPresets() = delete;
     FrameEmuPresets(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app);
 
 public:
     bool Show(bool show = true) override;
+    void ExternalEnableApplyButton(PassKey<FramePlayer>);
 
 private:
-    void UpdateUiState();
 	void OnCharHook(wxKeyEvent& evt);
 
     void RefreshPresetsList();

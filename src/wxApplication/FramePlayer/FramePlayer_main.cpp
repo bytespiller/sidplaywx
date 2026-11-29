@@ -704,6 +704,12 @@ void FramePlayer::OpenPlaybackModsFrame()
 
 void FramePlayer::OpenPrefsFrame()
 {
+    if (_frameEmuPresets != nullptr)
+    {
+        _frameEmuPresets->Show(false);
+        _frameEmuPresets->ExternalEnableApplyButton({});
+    }
+
     _framePrefs = new FramePrefs(this, Strings::Preferences::WINDOW_TITLE, wxDefaultPosition, DpiSize(480, 600), _app, *this);
     _framePrefs->ShowModal(); // Reminder: this one gets Destroy()-ed, not Close()-d.
 
