@@ -293,14 +293,14 @@ namespace FrameElements // Player class
 
 		gridSizerPlaybackButtons->Add(0, 0, wxEXPAND, 0); // This "spacer" makes the playback control buttons horizontally centered (without it, they'd be right-aligned).
 
-		// TuneInfo button
-		btnTuneInfo = AttachSimplePlaybackControlButton(themeData.GetImage("btn_tuneinfo"), _parentPanel, gridSizerPlaybackButtons, Strings::FramePlayer::TOOLTIP_SHOW_REFRESH_TUNE_INFO);
-
 		// Emulation presets button
 		btnEmuPresets = AttachSimplePlaybackControlButton(themeData.GetImage("icon_chip"), _parentPanel, gridSizerPlaybackButtons, Strings::EmuPresets::WINDOW_TITLE);
 
 		// Playback modifier button
 		btnPlaybackMod = AttachSimplePlaybackControlButton(themeData.GetImage("btn_eq"), _parentPanel, gridSizerPlaybackButtons, Strings::PlaybackMods::WINDOW_TITLE);
+
+		// TuneInfo button
+		btnTuneInfo = AttachSimplePlaybackControlButton(themeData.GetImage("btn_tuneinfo"), _parentPanel, gridSizerPlaybackButtons, Strings::FramePlayer::TOOLTIP_SHOW_REFRESH_TUNE_INFO);
 
 		sizerMain->AddSpacer(5); // TODO: magic number
 

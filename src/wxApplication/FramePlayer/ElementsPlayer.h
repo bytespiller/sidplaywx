@@ -147,9 +147,10 @@ namespace FrameElements
 		UIElements::PlayPauseButton* btnPlayPause;
 		wxButton* btnNextSubsong;
 		wxButton* btnNextTrack;
-		wxButton* btnTuneInfo;
+
 		wxButton* btnEmuPresets;
 		wxButton* btnPlaybackMod;
+		wxButton* btnTuneInfo;
 
 		// Other disableable
 	    UIElements::CompositeSeekBar* compositeSeekbar;
