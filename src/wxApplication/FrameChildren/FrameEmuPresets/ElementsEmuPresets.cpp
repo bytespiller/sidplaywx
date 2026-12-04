@@ -154,7 +154,7 @@ namespace FrameElements
 
 		#pragma endregion
 
-		scrollPanel->SetScrollRate(0, wxSystemSettings::GetMetric(wxSYS_VSCROLL_ARROW_Y, &_parentPanel)); // Enable vertical scrolling.
+		scrollPanel->SetScrollRate(0, scrollPanel->GetCharHeight()); // Enable vertical scrolling.
 
 		// Init splitter
         splitter->SetMinimumPaneSize(50);
