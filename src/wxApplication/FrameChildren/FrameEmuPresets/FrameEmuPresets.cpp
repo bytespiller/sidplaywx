@@ -336,11 +336,6 @@ void FrameEmuPresets::LoadPreset(const wxString& name)
         return;
     }
 
-    if (_dirty && !ConfirmDiscard())
-    {
-        return;
-    }
-
     for (FrameElements::FilterWidgetBase* const widget : _ui->GetAllWidgets())
     {
         Settings::Option* option = settings.GetOption(widget->GetUid());
@@ -351,6 +346,8 @@ void FrameEmuPresets::LoadPreset(const wxString& name)
             widget->SetValue(option->GetValue());
         }
     }
+
+    _ui->AutoExpandOrCollapseWidgetsPanes();
 
     Apply();
 
@@ -364,11 +361,6 @@ void FrameEmuPresets::LoadPreset(const wxString& name)
 
 void FrameEmuPresets::ResetPreset()
 {
-    if (_dirty && !ConfirmDiscard())
-    {
-        return;
-    }
-
     _ui->btnPresetRemove->Enable(false);
 
     for (FrameElements::FilterWidgetBase* const widget : _ui->GetAllWidgets())
@@ -408,9 +400,6 @@ void FrameEmuPresets::SetDirty(DirtyFlag flag)
         default:
             SetTitle(wxString::Format("%s - %s*", Strings::EmuPresets::WINDOW_TITLE, _activePresetName));
     }
-}
 
-bool FrameEmuPresets::ConfirmDiscard()
-{
-    return wxMessageBox(Strings::EmuPresets::DISCARD_PROMPT, wxGetStockLabel(wxID_OPEN, wxSTOCK_NOFLAGS), wxYES_NO | wxICON_QUESTION, this) == wxYES;
+    Refresh();
 }

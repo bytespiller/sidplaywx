@@ -211,12 +211,20 @@ namespace FrameElements
 	std::vector<FrameElements::FilterWidgetBase*> ElementsEmuPresets::GetAllWidgets()
 	{
 		std::vector<FrameElements::FilterWidgetBase*> widgets;
-		for (FrameElements::CollapsiblePane* pane : _widgetHolders)
+		for (FrameElements::CollapsiblePane* const pane : _widgetHolders)
 		{
 			const std::vector<FrameElements::FilterWidgetBase*>& paneWidgets = pane->GetAllWidgets();
 			widgets.insert(widgets.cend(), paneWidgets.cbegin(), paneWidgets.cend());
 		}
 		return widgets;
+	}
+
+	void ElementsEmuPresets::AutoExpandOrCollapseWidgetsPanes()
+	{
+		for (FrameElements::CollapsiblePane* const pane : _widgetHolders)
+		{
+			pane->AutoExpandOrCollapse();
+		}
 	}
 
 	CollapsiblePane* ElementsEmuPresets::RememberCollapsiblePane(CollapsiblePane* newPanePtr, wxPanel* rightPane)

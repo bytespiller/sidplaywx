@@ -183,7 +183,6 @@ namespace Strings
 		inline constexpr const char* const SAVE_PROMPT_DEFAULT_NAME("Custom");
 		inline constexpr const char* const SAVE_PROMPT_CONFIRM_OVERWRITE("Overwrite: %s?");
 		inline constexpr const char* const SAVE_PROMPT_CONFIRM_DELETE("Delete preset: %s?");
-		inline constexpr const char* const DISCARD_PROMPT("Discard unsaved changes?");
 
 		inline constexpr const char* const TOOLTIP_BTN_PRESET_ADD("Save preset");
 		inline constexpr const char* const TOOLTIP_BTN_PRESET_REMOVE("Delete selected preset");

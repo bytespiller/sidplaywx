@@ -29,7 +29,7 @@ namespace FrameElements
 		_collpane = new wxCollapsiblePane(parent, wxID_ANY, _caption);
 		sizer->Add(_collpane, 0, wxEXPAND | wxALL);
 
-		_collpane->Bind(wxEVT_COLLAPSIBLEPANE_CHANGED, [parent](wxCollapsiblePaneEvent& event) { parent->Layout(); event.Skip(); });
+		_collpane->Bind(wxEVT_COLLAPSIBLEPANE_CHANGED, [this](wxCollapsiblePaneEvent& event) { GetProxy()->Layout(); event.Skip(); });
 		_collpane->GetPane()->SetSizer(new wxBoxSizer(wxVERTICAL));
 
 		// Add internal padding
@@ -90,7 +90,7 @@ namespace FrameElements
 		return result;
 	}
 
-	wxWindow* CollapsiblePane::GetPane() const
+	wxWindow* CollapsiblePane::GetPane()
 	{
 		return GetProxy()->GetPane();
 	}
@@ -105,12 +105,12 @@ namespace FrameElements
 		return _caption;
 	}
 
-	wxString CollapsiblePane::GetCurrentCaption() const
+	wxString CollapsiblePane::GetCurrentCaption()
 	{
 		return GetProxy()->GetLabelText();
 	}
 
-	void CollapsiblePane::SetCaption(const wxString& caption) const
+	void CollapsiblePane::SetCaption(const wxString& caption)
 	{
 		GetProxy()->SetLabelText(caption);
 		GetProxy()->Refresh();
@@ -126,9 +126,11 @@ namespace FrameElements
 		{
 			GetProxy()->Expand();
 		}
+
+		GetProxy()->GetParent()->Layout();
 	}
 
-	wxCollapsiblePane* CollapsiblePane::GetProxy() const
+	wxCollapsiblePane* CollapsiblePane::GetProxy()
 	{
 		return _collpane;
 	}

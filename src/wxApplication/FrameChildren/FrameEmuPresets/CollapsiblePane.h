@@ -47,7 +47,7 @@ namespace FrameElements
 		std::vector<FilterWidgetBase*> GetAllWidgets();
 
 		/// @return Root window on which the wxPanel and widgets on it are attached.
-		wxWindow* GetPane() const;
+		wxWindow* GetPane();
 
 		/// @return The panel on which the widgets are attached to.
 		wxPanel* GetContentPanel() const;
@@ -56,16 +56,16 @@ namespace FrameElements
 		const wxString& GetCanonicalCaption() const;
 
 		/// @return The collapsible pane's current caption text.
-		wxString GetCurrentCaption() const;
+		wxString GetCurrentCaption();
 
 		/// @brief Sets collapsible pane's caption.
-		void SetCaption(const wxString& caption) const;
+		void SetCaption(const wxString& caption);
 
 		/// @brief Expands this pane if any of its widgets are enabled, otherwise collapses it (useful after restoring widgets' settings).
 		void AutoExpandOrCollapse();
 
 		/// @return The control proxy.
-		wxCollapsiblePane* GetProxy() const;
+		wxCollapsiblePane* GetProxy();
 
 	private:
 		/// @return Count of enabled widgets.

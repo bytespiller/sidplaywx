@@ -42,6 +42,7 @@ namespace FrameElements
 	public:
 		FilterWidgetBase* TryGetWidget(const char* uid);
 		std::vector<FrameElements::FilterWidgetBase*> GetAllWidgets();
+		void AutoExpandOrCollapseWidgetsPanes();
 
 	public:
 		wxListBox* presetsList = nullptr;
