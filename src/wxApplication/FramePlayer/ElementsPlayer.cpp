@@ -296,6 +296,9 @@ namespace FrameElements // Player class
 		// TuneInfo button
 		btnTuneInfo = AttachSimplePlaybackControlButton(themeData.GetImage("btn_tuneinfo"), _parentPanel, gridSizerPlaybackButtons, Strings::FramePlayer::TOOLTIP_SHOW_REFRESH_TUNE_INFO);
 
+		// Emulation presets button
+		btnEmuPresets = AttachSimplePlaybackControlButton(themeData.GetImage("icon_chip"), _parentPanel, gridSizerPlaybackButtons, Strings::EmuPresets::WINDOW_TITLE);
+
 		// Playback modifier button
 		btnPlaybackMod = AttachSimplePlaybackControlButton(themeData.GetImage("btn_eq"), _parentPanel, gridSizerPlaybackButtons, Strings::PlaybackMods::WINDOW_TITLE);
 

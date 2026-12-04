@@ -335,6 +335,7 @@ void FramePlayer::SetupUiElements()
     _ui->btnPrevTrack->Bind(wxEVT_BUTTON, &OnButtonTunePrev, this);
 
     _ui->btnPlaybackMod->Bind(wxEVT_BUTTON, &OnButtonPlaybackMod, this);
+    _ui->btnEmuPresets->Bind(wxEVT_BUTTON, &OnButtonEmuPresets, this);
     _ui->btnTuneInfo->Bind(wxEVT_BUTTON, &OnButtonTuneInfo, this);
 
     _ui->sliderVolume->Bind(wxEVT_SLIDER, &OnVolumeSlider, this); // Reminder: context menu is bound in the FrameElementsPlayer to keep stuff tidy.

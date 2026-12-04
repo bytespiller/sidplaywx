@@ -148,6 +148,7 @@ namespace FrameElements
 		wxButton* btnNextSubsong;
 		wxButton* btnNextTrack;
 		wxButton* btnTuneInfo;
+		wxButton* btnEmuPresets;
 		wxButton* btnPlaybackMod;
 
 		// Other disableable

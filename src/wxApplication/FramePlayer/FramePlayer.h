@@ -189,6 +189,7 @@ private:
     bool DoChangePlaylistTrack(const PlaylistTreeModelNode* const targetNode);
 
     void OnButtonPlaybackMod(wxCommandEvent& evt);
+    void OnButtonEmuPresets(wxCommandEvent& evt);
     void OnButtonTuneInfo(wxCommandEvent& evt);
 
     void OnVolumeSlider(wxCommandEvent& evt);

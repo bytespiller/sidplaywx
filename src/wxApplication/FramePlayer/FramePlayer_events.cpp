@@ -86,6 +86,11 @@ void FramePlayer::OnButtonPlaybackMod(wxCommandEvent& /*evt*/)
     OpenPlaybackModsFrame();
 }
 
+void FramePlayer::OnButtonEmuPresets(wxCommandEvent& /*evt*/)
+{
+    OpenEmuPresetsFrame();
+}
+
 void FramePlayer::OnButtonTuneInfo(wxCommandEvent& /*evt*/)
 {
     if (_app.GetPlaybackInfo().IsValidSongLoaded())
