@@ -350,11 +350,15 @@ void FramePlayer::OnTreePlaylistKeyPressed(wxKeyEvent& evt)
         _ui->btnRepeatMode->SetFocus(); // A hack to cause the player window's menu key combos to be evaluated. This button is never disabled, so it's safe to focus it for this purpose.
     }
 
-    // Disable the GTK's native type-ahead feature (doesn't work in the wxDataViewCtrl)
-    evt.Skip(false);
-#else
-    evt.Skip();
+    // Disable the GTK's native type-ahead feature (doesn't work in the wxDataViewCtrl), without swallowing the F keys.
+    if (keycode < WXK_F1 || keycode > WXK_F12)
+    {
+        evt.Skip(false);
+        return;
+    }
 #endif
+
+    evt.Skip();
 }
 
 void FramePlayer::OnTreePlaylistColumnSorted(wxDataViewEvent& /*evt*/)
