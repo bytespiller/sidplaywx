@@ -421,9 +421,6 @@ namespace Strings
 		inline constexpr const char* const DESC_FILTER_CURVE("Adjust the center frequency value from 0.0 to 1.0, default is 0.5.\nNote: ongoing playback will stop when changing this setting.");
 		inline constexpr const char* const DESC_FILTER_RANGE(DESC_FILTER_CURVE);
 
-		inline constexpr const char* const OPT_DAC_LEAKAGE("DAC leakage level");
-		inline constexpr const char* const DESC_DAC_LEAKAGE("Affects the envelope and waveforms.\n\nLevel range can be adjusted from 0.0 (no leakage) to 1.0 (default leakage).\n\nNote: ongoing playback will stop when changing this setting.");
-
 		inline constexpr const char* const OPT_WAVE_OFFSET_6581("Wave offset (SID 6581)");
 		inline constexpr const char* const DESC_WAVE_OFFSET_6581("Affects the volume of digi samples.\n\nRange can be adjusted from 0.0 (faint digis, default) to 1.0 (loud digis).\n\nNote: ongoing playback will stop when changing this setting.");
 

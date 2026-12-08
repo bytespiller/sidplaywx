@@ -99,9 +99,6 @@ namespace FrameElements
 			));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
-			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::DacLeakage, Strings::Preferences::OPT_DAC_LEAKAGE, Strings::Preferences::DESC_DAC_LEAKAGE, parent, 1.0));
-			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
-
 			collpaneCommon->AdoptWidgets(widgets);
 		}
 

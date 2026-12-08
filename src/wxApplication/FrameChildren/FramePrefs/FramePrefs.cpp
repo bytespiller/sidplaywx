@@ -407,9 +407,6 @@ void FramePrefs::FillPropertyGrid()
             // Use NTSC for MUS & STR
             AddWrappedPropToPage(Settings::AppSettings::ID::UseNtscForMus, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_NTSC_C64_MODEL_MUS), *page, Effective::Immediately, Strings::Preferences::DESC_NTSC_C64_MODEL_MUS);
 
-            // New tunables
-            AddWrappedPropToPage(Settings::AppSettings::ID::DacLeakage, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_DAC_LEAKAGE), *page, Effective::Immediately, Strings::Preferences::DESC_DAC_LEAKAGE, MIN_FILTER_CURVE, MAX_FILTER_CURVE);
-
             // Old 6581 caps (filter related)
             {
                 wxArrayString defaultCapsOptions;

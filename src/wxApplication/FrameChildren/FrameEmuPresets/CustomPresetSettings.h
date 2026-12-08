@@ -55,7 +55,6 @@ namespace Settings
 				DefaultOption(AppSettings::ID::DefaultC64Model, static_cast<int>(CustomPreset_DefaultC64Model::Force_PAL)),
 				DefaultOption(AppSettings::ID::DefaultSidModel, static_cast<int>(CustomPreset_DefaultSidModel::Force_MOS6581)),
 				DefaultOption(AppSettings::ID::CombinedWaveformsStrength, static_cast<int>(AppSettings::CombinedWaveformsStrength::AVERAGE)),
-				DefaultOption(AppSettings::ID::DacLeakage, 1.0),
 
 				// 6581
 				DefaultOption(AppSettings::ID::FilterCurve6581, 0.5),
