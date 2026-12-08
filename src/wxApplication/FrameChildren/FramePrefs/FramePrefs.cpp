@@ -410,6 +410,20 @@ void FramePrefs::FillPropertyGrid()
             // New tunables
             AddWrappedPropToPage(Settings::AppSettings::ID::DacLeakage, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_DAC_LEAKAGE), *page, Effective::Immediately, Strings::Preferences::DESC_DAC_LEAKAGE, MIN_FILTER_CURVE, MAX_FILTER_CURVE);
 
+            // Old 6581 caps (filter related)
+            {
+                wxArrayString defaultCapsOptions;
+                defaultCapsOptions.push_back(Strings::Preferences::ITEM_6581_CAPS_NEW);
+                defaultCapsOptions.push_back(Strings::Preferences::ITEM_6581_CAPS_OLD);
+                defaultCapsOptions.push_back(Strings::Preferences::ITEM_6581_CAPS_GALWAY);
+
+                const char* SettingId = Settings::AppSettings::ID::Old6581caps;
+                wxPGProperty* prop = new wxEnumProperty(Strings::Preferences::OPT_6581_CAPS, SettingId, defaultCapsOptions);
+                AddWrappedPropToPage(SettingId, TypeSerialized::Int, prop, *page, Effective::Immediately, Strings::Preferences::DESC_6581_CAPS);
+                const int selection = _app.currentSettings->GetOption(SettingId)->GetValueAsInt();
+                prop->SetChoiceSelection(selection);
+            }
+
             // Filter
             AddWrappedPropToPage(Settings::AppSettings::ID::FilterCurve6581, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_FILTER_CURVE_6581), *page, Effective::Immediately, Strings::Preferences::DESC_FILTER_CURVE, MIN_FILTER_CURVE, MAX_FILTER_CURVE);
             AddWrappedPropToPage(Settings::AppSettings::ID::FilterRange6581, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_FILTER_RANGE_6581), *page, Effective::Immediately, Strings::Preferences::DESC_FILTER_RANGE, MIN_FILTER_CURVE, MAX_FILTER_CURVE);
@@ -420,9 +434,6 @@ void FramePrefs::FillPropertyGrid()
 
             // 8580 DigiBoost
             AddWrappedPropToPage(Settings::AppSettings::ID::DigiBoost, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_DIGIBOOST), *page, Effective::Immediately, Strings::Preferences::DESC_DIGIBOOST);
-
-            // Old 6581 caps (filter related)
-            AddWrappedPropToPage(Settings::AppSettings::ID::Old6581caps, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_OLD_CAPS), *page, Effective::Immediately, Strings::Preferences::DESC_OLD_CAPS);
 
             // KERNAL
             {

@@ -131,6 +131,22 @@ namespace
 
     PlaybackController::FilterConfig LoadFilterConfig(Settings::AppSettings& settings)
     {
+        SidConfig::sid_caps_t oldCaps(SidConfig::sid_caps_t::C470PF);
+        switch(static_cast<Settings::AppSettings::SidCaps>(settings.GetOption(Settings::AppSettings::ID::Old6581caps)->GetValueAsInt()))
+        {
+            case Settings::AppSettings::SidCaps::New_C470PF:
+                oldCaps = SidConfig::sid_caps_t::C470PF;
+                break;
+            case Settings::AppSettings::SidCaps::Old_C2200PF:
+                oldCaps = SidConfig::sid_caps_t::C2200PF;
+                break;
+            case Settings::AppSettings::SidCaps::Galway_C330PF:
+                oldCaps = SidConfig::sid_caps_t::C330PF;
+                break;
+            default:
+                throw Strings::Internal::UNHANDLED_SWITCH_CASE;
+        }
+
         return {
             static_cast<SidConfig::sid_cw_t>(settings.GetOption(Settings::AppSettings::ID::CombinedWaveformsStrength)->GetValueAsInt()),
             settings.GetOption(Settings::AppSettings::ID::FilterCurve6581)->GetValueAsDouble(),
@@ -138,7 +154,7 @@ namespace
             settings.GetOption(Settings::AppSettings::ID::FilterCurve8580)->GetValueAsDouble(),
             settings.GetOption(Settings::AppSettings::ID::DacLeakage)->GetValueAsDouble(),
             settings.GetOption(Settings::AppSettings::ID::WaveOffset6581)->GetValueAsDouble(),
-            settings.GetOption(Settings::AppSettings::ID::Old6581caps)->GetValueAsBool()
+            oldCaps
         };
     }
 }

@@ -152,10 +152,17 @@ bool SidDecoder::TryInitEmulation(const SidConfig& sidConfig, const FilterConfig
     _rs.filter8580Curve(_filterConfigCache->filter8580Curve);
 
     _rs.combinedWaveformsStrength(_filterConfigCache->combinedWaveformsStrength);
-    _rs.dacLeakage(_filterConfigCache->dacLeakage);
+    _rs.dacLeakage(_filterConfigCache->dacLeakage); // TODO: is this option useful, perhaps should be removed?
     _rs.offset6581(_filterConfigCache->waveOffset6581);
 
-    _rs.enableOld6581caps(_filterConfigCache->enableOld6581caps);
+    _rs.set6581caps(_filterConfigCache->enableOld6581caps);
+    //_rs.enableStrongPS // TODO
+    //_rs.setNoiseLevel // TODO
+
+    // TODO: see about SidConfig::cia_model_t
+
+    // TODO: see about SidConfig::opl_model_t
+    // TODO: see about SidConfig::forceOpl
 
     _useNtscForMus = useNtscForMus;
     _outChannels = outChannels;

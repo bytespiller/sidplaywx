@@ -163,6 +163,14 @@ namespace Settings
 			STRONG
 		};
 
+		/// @note Don't reinterpret as SidConfig::sid_caps_t, default here is swapped so that the old version's settings.xml remains at library default.
+		enum class SidCaps
+		{
+			New_C470PF,  ///< New 440pF (default)
+			Old_C2200PF, ///< Old 2200pF
+			Galway_C330PF   ///< "Galway" 330pF
+		};
+
 	public:
 		AppSettings() :
 			SettingsBase("settings.xml")
@@ -231,7 +239,7 @@ namespace Settings
 				DefaultOption(ID::DacLeakage, 1.0),
 				DefaultOption(ID::WaveOffset6581, 0.0),
 
-				DefaultOption(ID::Old6581caps, false),
+				DefaultOption(ID::Old6581caps, static_cast<int>(SidCaps::New_C470PF)),
 				DefaultOption(ID::DigiBoost, false),
 
 				DefaultOption(ID::RomKernalPath, ""),

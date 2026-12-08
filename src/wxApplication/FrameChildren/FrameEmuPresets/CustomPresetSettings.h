@@ -61,7 +61,7 @@ namespace Settings
 				DefaultOption(AppSettings::ID::FilterCurve6581, 0.5),
 				DefaultOption(AppSettings::ID::FilterRange6581, 0.5),
 				DefaultOption(AppSettings::ID::WaveOffset6581, 0.0),
-				DefaultOption(AppSettings::ID::Old6581caps, false),
+				DefaultOption(AppSettings::ID::Old6581caps, static_cast<int>(AppSettings::SidCaps::New_C470PF)),
 
 				// 8580
 				DefaultOption(AppSettings::ID::FilterCurve8580, 0.5),

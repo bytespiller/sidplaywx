@@ -188,8 +188,8 @@ namespace Strings
 		inline constexpr const char* const TOOLTIP_BTN_PRESET_REMOVE("Delete selected preset");
 
 		inline constexpr const char* const TOOLTIP_BTN_APPLY("Apply changes temporarily");
-		inline constexpr const char* const BTN_RESET("Reset");
-		inline constexpr const char* const TOOLTIP_BTN_RESET("Reset back to Preferences values");
+		inline constexpr const char* const BTN_DISABLE("Disable");
+		inline constexpr const char* const TOOLTIP_BTN_DISABLE("Disable overrides");
 
 		inline constexpr const char* const CAT_COMMON("Common overrides");
 		inline constexpr const char* const CAT_6581("6581 overrides");
@@ -427,8 +427,11 @@ namespace Strings
 		inline constexpr const char* const OPT_WAVE_OFFSET_6581("Wave offset (SID 6581)");
 		inline constexpr const char* const DESC_WAVE_OFFSET_6581("Affects the volume of digi samples.\n\nRange can be adjusted from 0.0 (faint digis, default) to 1.0 (loud digis).\n\nNote: ongoing playback will stop when changing this setting.");
 
-		inline constexpr const char* const OPT_OLD_CAPS("Early model caps (SID 6581)");
-		inline constexpr const char* const DESC_OLD_CAPS("- Enabled: old 2200pF caps used on ASSY 326298 (year 1982).\n- Disabled: use the standard 470pF caps.\nNote: ongoing playback will stop when changing this setting.");
+		inline constexpr const char* const OPT_6581_CAPS("Capacitors (SID 6581)");
+		inline constexpr const char* const DESC_6581_CAPS("Affects the filter cutoff frequency.\n\n- 2200pF: low cutoff, found on old ASSY 326298 (year 1982).\n- 470pF: normal cutoff, found on most of the boards.\n- 330pF: high cutoff, found on some boards and likely on Galway's C128D.\n\nNote: ongoing playback will stop when changing this setting.");
+		inline constexpr const char* const ITEM_6581_CAPS_NEW("Normal 470pF");
+		inline constexpr const char* const ITEM_6581_CAPS_OLD("Old 2200pF");
+		inline constexpr const char* const ITEM_6581_CAPS_GALWAY("Galway 330pF");
 
 		inline constexpr const char* const OPT_DIGIBOOST("DigiBoost (SID 8580)");
 		inline constexpr const char* const DESC_DIGIBOOST("The SID 8580 performs volume changes silently. Some tunes are using the volume register to play digitized sounds on the older SID 6581. These sounds are very silent (effectively missing!) on a 8580. DigiBoost hack enables a loud volume changing on 8580 (but may have side effects with \"normal\" tunes made for 8580).\nNote: ongoing playback will stop when changing this setting.");

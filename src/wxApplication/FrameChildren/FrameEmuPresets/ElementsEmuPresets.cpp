@@ -111,6 +111,16 @@ namespace FrameElements
 			wxPanel* const parent = collpane6581->GetContentPanel();
 			std::vector<std::unique_ptr<FilterWidgetBase>> widgets;
 
+			widgets.emplace_back(std::make_unique<Dropdown>(Settings::AppSettings::ID::Old6581caps, Strings::Preferences::OPT_6581_CAPS, Strings::Preferences::DESC_6581_CAPS, parent,
+				wxArrayString
+				{
+					Strings::Preferences::ITEM_6581_CAPS_NEW,
+					Strings::Preferences::ITEM_6581_CAPS_OLD,
+					Strings::Preferences::ITEM_6581_CAPS_GALWAY
+				}
+			));
+			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
+
 			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::FilterCurve6581, Strings::Preferences::OPT_FILTER_CURVE_6581, Strings::Preferences::DESC_FILTER_CURVE, parent, 0.5));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
@@ -118,15 +128,6 @@ namespace FrameElements
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
 			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::WaveOffset6581, Strings::Preferences::OPT_WAVE_OFFSET_6581, Strings::Preferences::DESC_WAVE_OFFSET_6581, parent, 0));
-			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
-
-			widgets.emplace_back(std::make_unique<Dropdown>(Settings::AppSettings::ID::Old6581caps, Strings::Preferences::OPT_OLD_CAPS, Strings::Preferences::DESC_OLD_CAPS, parent,
-				wxArrayString
-				{
-					Strings::EmuPresets::OPT_DISABLED,
-					Strings::EmuPresets::OPT_ENABLED
-				}
-			));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
 			collpane6581->AdoptWidgets(widgets);
@@ -184,8 +185,8 @@ namespace FrameElements
 			sizerButtons->AddStretchSpacer(1);
 
 			// Dialog buttons
-			btnReset = new wxButton(&_parentPanel, wxID_RESET, Strings::EmuPresets::BTN_RESET);
-			btnReset->SetToolTip(Strings::EmuPresets::TOOLTIP_BTN_RESET);
+			btnReset = new wxButton(&_parentPanel, wxID_RESET, Strings::EmuPresets::BTN_DISABLE);
+			btnReset->SetToolTip(Strings::EmuPresets::TOOLTIP_BTN_DISABLE);
 			sizerButtons->Add(btnReset, wxSizerFlags().Center().Border(wxRIGHT));
 
 			btnApply = new wxButton(&_parentPanel, wxID_APPLY);
