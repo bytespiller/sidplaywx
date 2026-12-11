@@ -23,6 +23,7 @@
 
 namespace Settings
 {
+	/// @brief Reduced subset ("force" only)
 	enum class CustomPreset_DefaultC64Model
 	{
 		Force_PAL,
@@ -32,6 +33,7 @@ namespace Settings
 		Force_PAL_M
 	};
 
+	/// @brief Reduced subset ("force" only)
 	enum class CustomPreset_DefaultSidModel
 	{
 		Force_MOS6581,
@@ -44,28 +46,20 @@ namespace Settings
 		CustomPresetSettings(const wxString& filename) :
 			SettingsBase(filename)
 		{
+			_settings.ResetTo(_settings.GetDefaultSettings());
+
+			// Override defaults with reduced subset variants
+			_settings.GetOption(AppSettings::ID::DefaultC64Model)->UpdateValue(static_cast<int>(CustomPreset_DefaultC64Model::Force_PAL));
+			_settings.GetOption(AppSettings::ID::DefaultSidModel)->UpdateValue(static_cast<int>(CustomPreset_DefaultSidModel::Force_MOS6581));
 		}
 
 	public:
 		std::vector<Option> GetDefaultSettings() const override
 		{
-			return
-			{
-				// Common
-				DefaultOption(AppSettings::ID::DefaultC64Model, static_cast<int>(CustomPreset_DefaultC64Model::Force_PAL)),
-				DefaultOption(AppSettings::ID::DefaultSidModel, static_cast<int>(CustomPreset_DefaultSidModel::Force_MOS6581)),
-				DefaultOption(AppSettings::ID::CombinedWaveformsStrength, static_cast<int>(AppSettings::CombinedWaveformsStrength::AVERAGE)),
-
-				// 6581
-				DefaultOption(AppSettings::ID::FilterCurve6581, 0.5),
-				DefaultOption(AppSettings::ID::FilterRange6581, 0.5),
-				DefaultOption(AppSettings::ID::WaveOffset6581, 0.0),
-				DefaultOption(AppSettings::ID::Old6581caps, static_cast<int>(AppSettings::SidCaps::New_C470PF)),
-
-				// 8580
-				DefaultOption(AppSettings::ID::FilterCurve8580, 0.5),
-				DefaultOption(AppSettings::ID::DigiBoost, false),
-			};
+			return _settings.GetDefaultSettings();
 		}
+
+	private:
+		Settings::AppSettings _settings;
 	};
 }

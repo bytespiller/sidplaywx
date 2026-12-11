@@ -194,9 +194,6 @@ namespace Strings
 		inline constexpr const char* const CAT_COMMON("Common overrides");
 		inline constexpr const char* const CAT_6581("6581 overrides");
 		inline constexpr const char* const CAT_8580("8580 overrides");
-
-		inline constexpr const char* const OPT_DISABLED("Disabled"); // 0
-		inline constexpr const char* const OPT_ENABLED("Enabled");   // 1
 	}
 
 	namespace TuneInfo
@@ -407,13 +404,16 @@ namespace Strings
 		inline constexpr const char* const ITEM_DEFAULT_SID_MODEL_FORCE_8580("Force CSG 8580");
 
 		inline constexpr const char* const OPT_NTSC_C64_MODEL_MUS("Use NTSC for MUS");
-		inline constexpr const char* const DESC_NTSC_C64_MODEL_MUS("Old MUS-format tunes were predominately created on NTSC C64 models and thus sound too slow on PAL models.\n- Ongoing playback will stop when changing this setting.");
+		inline constexpr const char* const DESC_NTSC_C64_MODEL_MUS("Old MUS-format tunes were predominately created on NTSC C64 models and thus sound too slow on PAL models.\n\nNote: ongoing playback will stop when changing this setting.");
 
 		inline constexpr const char* const OPT_COMBINED_WAVEFORMS_STRENGTH("Combined waveforms strength");
 		inline constexpr const char* const DESC_COMBINED_WAVEFORMS_STRENGTH("Affects how harsh the SID chip sounds. Individual SID chips had different characteristics and there is no canonically \"correct\" setting.\n- Average: average waves (default)\n- Weak: thin waves\n- Strong: wide waves\n\nNote: ongoing playback will stop when changing this setting.");
 		inline constexpr const char* const ITEM_COMBINED_WAVEFORMS_STRENGTH_AVERAGE("Average");
 		inline constexpr const char* const ITEM_COMBINED_WAVEFORMS_STRENGTH_WEAK("Weak");
 		inline constexpr const char* const ITEM_COMBINED_WAVEFORMS_STRENGTH_STRONG("Strong");
+
+		inline constexpr const char* const OPT_STRONG_PS("Enable strong P+S (SID 6581)");
+		inline constexpr const char* const DESC_STRONG_PS("Set strong Pulse and Saw for 6581 model (default disabled).\n\nPrevents top-bit pulldown on Pulse + Sawtooth waveforms, matching louder chip revisions.\n\nNote: ongoing playback will stop when changing this setting.");
 
 		inline constexpr const char* const OPT_FILTER_CURVE_6581("Filter curve (SID 6581)");
 		inline constexpr const char* const OPT_FILTER_RANGE_6581("Filter range (SID 6581)");

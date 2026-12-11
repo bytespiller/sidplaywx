@@ -142,7 +142,8 @@ PlaybackController::SwitchAudioDeviceResult PlaybackController::TrySwitchPlaybac
                                      (!Helpers::General::AreFloatsEqual(newConfig.filterConfig.filter6581Range, _sidDecoder->GetFilterConfig().filter6581Range)) ||
                                      (!Helpers::General::AreFloatsEqual(newConfig.filterConfig.filter8580Curve, _sidDecoder->GetFilterConfig().filter8580Curve)) ||
                                      (!Helpers::General::AreFloatsEqual(newConfig.filterConfig.waveOffset6581, _sidDecoder->GetFilterConfig().waveOffset6581)) ||
-                                     (newConfig.filterConfig.enableOld6581caps != _sidDecoder->GetFilterConfig().enableOld6581caps);
+                                     (newConfig.filterConfig.enableOld6581caps != _sidDecoder->GetFilterConfig().enableOld6581caps) ||
+                                     (newConfig.filterConfig.enableStrongPS != _sidDecoder->GetFilterConfig().enableStrongPS);
 
     const bool needResetAudioOutput = (needResetSidDecoder && _preRender != nullptr) || // -> Reset the prerender (in Instant Seeking mode) when the SID decoder gets reset since it'd hold an invalid reference to it then.
                                       (newConfig.audioConfig.lowLatency != _portAudioOutput->GetAudioConfig().lowLatency) ||

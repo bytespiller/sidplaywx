@@ -153,7 +153,8 @@ namespace
             settings.GetOption(Settings::AppSettings::ID::FilterRange6581)->GetValueAsDouble(),
             settings.GetOption(Settings::AppSettings::ID::FilterCurve8580)->GetValueAsDouble(),
             settings.GetOption(Settings::AppSettings::ID::WaveOffset6581)->GetValueAsDouble(),
-            oldCaps
+            oldCaps,
+            settings.GetOption(Settings::AppSettings::ID::StrongPS)->GetValueAsBool(),
         };
     }
 }
