@@ -68,10 +68,31 @@ FrameEmuPresets::FrameEmuPresets(wxWindow* parent, const wxString& title, const 
     });
     _ui->presetsList->Bind(wxEVT_LISTBOX, [this](wxCommandEvent& evt) { _ui->btnPresetRemove->Enable(!evt.GetString().IsEmpty()); });
 
-    for (FrameElements::FilterWidgetBase* const widget : _ui->GetAllWidgets())
     {
-        widget->Bind(FrameElements::wxEVT_FILTER_WIDGET_TOGGLED, [this](wxCommandEvent& event) { SetDirty(DirtyFlag::Unsaved); event.Skip(); });
-        widget->Bind(FrameElements::wxEVT_FILTER_WIDGET_CHANGED, [this](wxCommandEvent& event) { SetDirty(DirtyFlag::Unsaved); event.Skip(); });
+        Settings::AppSettings defaults;
+        defaults.ResetTo(Settings::CustomPresetSettings::GetDefaultSettingsStatic());
+
+        for (FrameElements::FilterWidgetBase* const widget : _ui->GetAllWidgets())
+        {
+            widget->Bind(FrameElements::wxEVT_FILTER_WIDGET_TOGGLED, [this](wxCommandEvent& event) { SetDirty(DirtyFlag::Unsaved); event.Skip(); });
+            widget->Bind(FrameElements::wxEVT_FILTER_WIDGET_CHANGED, [this](wxCommandEvent& event) { SetDirty(DirtyFlag::Unsaved); event.Skip(); });
+
+            // Reset controls' values to defaults.
+            Settings::Option* defaultOption = defaults.GetOption(widget->GetUid());
+            if (defaultOption == nullptr)
+            {
+                continue;
+            }
+
+#ifndef NDEBUG
+            if (defaultOption->GetValueType() != Settings::Option::GetValueType(widget->GetValue()))
+            {
+                __builtin_trap(); // Break here (to prevent propagation to unrelated line, possibly due to wx swallowing things).
+                throw std::runtime_error("Incompatible value type for this widget.");
+            }
+#endif
+            widget->SetValue(defaultOption->GetValue());
+        }
     }
 
     Bind(wxEVT_CHAR_HOOK, &OnCharHook, this);

@@ -74,14 +74,15 @@ public:
     struct FilterConfig
     {
         FilterConfig() = delete;
-        FilterConfig(SidConfig::sid_cw_t aCombinedWaveformsStrength, double aFilter6581Curve, double aFilter6581Range, double aFilter8580Curve, double aWaveOffset6581, SidConfig::sid_caps_t aEnableOld6581caps, bool aEnableStrongPS) :
+        FilterConfig(SidConfig::sid_cw_t aCombinedWaveformsStrength, double aFilter6581Curve, double aFilter6581Range, double aFilter8580Curve, double aWaveOffset6581, SidConfig::sid_caps_t aEnableOld6581caps, bool aEnableStrongPS, int aNoiseLevel) :
             combinedWaveformsStrength(aCombinedWaveformsStrength),
             filter6581Curve(aFilter6581Curve),
             filter6581Range(aFilter6581Range),
             filter8580Curve(aFilter8580Curve),
             waveOffset6581(aWaveOffset6581),
             enableOld6581caps(aEnableOld6581caps),
-            enableStrongPS(aEnableStrongPS)
+            enableStrongPS(aEnableStrongPS),
+            noiseLevel(aNoiseLevel)
         {
         }
 
@@ -92,6 +93,7 @@ public:
         const double waveOffset6581;
         const SidConfig::sid_caps_t enableOld6581caps;
         const bool enableStrongPS;
+        const int noiseLevel;
     };
 
     using SidVoicesEnabledStatus = std::vector< std::vector<bool> >; // Not using the std::bitset, the code becomes messy, not worth it!

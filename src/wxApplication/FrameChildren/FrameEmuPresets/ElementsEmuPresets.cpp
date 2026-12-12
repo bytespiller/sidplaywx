@@ -22,6 +22,7 @@
 #include "Widgets/Checkbox.h"
 #include "Widgets/DoubleSlider.h"
 #include "Widgets/Dropdown.h"
+#include "Widgets/IntegerSlider.h"
 #include "../../Config/AppSettings.h"
 #include "../../Config/UIStrings.h"
 
@@ -113,6 +114,9 @@ namespace FrameElements
 			));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
+			widgets.emplace_back(std::make_unique<IntegerSlider>(Settings::AppSettings::ID::NoiseLevel, Strings::Preferences::OPT_NOISE_LEVEL, Strings::Preferences::DESC_NOISE_LEVEL, parent, 0, Settings::AppSettings::NOISE_LEVEL_MIN, Settings::AppSettings::NOISE_LEVEL_MAX));
+			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
+
 			collpaneCommon->AdoptWidgets(widgets);
 		}
 
@@ -135,13 +139,13 @@ namespace FrameElements
 			));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
-			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::FilterCurve6581, Strings::Preferences::OPT_FILTER_CURVE_6581, Strings::Preferences::DESC_FILTER_CURVE, parent, 0.5));
+			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::FilterCurve6581, Strings::Preferences::OPT_FILTER_CURVE_6581, Strings::Preferences::DESC_FILTER_CURVE, parent));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
-			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::FilterRange6581, Strings::Preferences::OPT_FILTER_RANGE_6581, Strings::Preferences::DESC_FILTER_RANGE, parent, 0.5));
+			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::FilterRange6581, Strings::Preferences::OPT_FILTER_RANGE_6581, Strings::Preferences::DESC_FILTER_RANGE, parent));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
-			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::WaveOffset6581, Strings::Preferences::OPT_WAVE_OFFSET_6581, Strings::Preferences::DESC_WAVE_OFFSET_6581, parent, 0));
+			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::WaveOffset6581, Strings::Preferences::OPT_WAVE_OFFSET_6581, Strings::Preferences::DESC_WAVE_OFFSET_6581, parent));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
 			collpane6581->AdoptWidgets(widgets);
@@ -153,7 +157,7 @@ namespace FrameElements
 			wxPanel* const parent = collpane8580->GetContentPanel();
 			std::vector<std::unique_ptr<FilterWidgetBase>> widgets;
 
-			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::FilterCurve8580, Strings::Preferences::OPT_FILTER_CURVE_8580, Strings::Preferences::DESC_FILTER_CURVE, parent, 0.5));
+			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::FilterCurve8580, Strings::Preferences::OPT_FILTER_CURVE_8580, Strings::Preferences::DESC_FILTER_CURVE, parent));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
 			widgets.emplace_back(std::make_unique<Checkbox>(Settings::AppSettings::ID::DigiBoost, Strings::Preferences::OPT_DIGIBOOST, Strings::Preferences::DESC_DIGIBOOST, parent));

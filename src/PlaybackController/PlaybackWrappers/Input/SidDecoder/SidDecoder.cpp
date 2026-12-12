@@ -156,7 +156,7 @@ bool SidDecoder::TryInitEmulation(const SidConfig& sidConfig, const FilterConfig
 
     _rs.set6581caps(_filterConfigCache->enableOld6581caps);
     _rs.enableStrongPS(_filterConfigCache->enableStrongPS); // TODO: remove if useless in practice
-    //_rs.setNoiseLevel // TODO
+    _rs.setNoiseLevel(_filterConfigCache->noiseLevel);
 
     // TODO: see about SidConfig::opl_model_t
     // TODO: see about SidConfig::forceOpl

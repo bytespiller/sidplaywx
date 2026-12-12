@@ -404,10 +404,13 @@ void FramePrefs::FillPropertyGrid()
                 prop->SetChoiceSelection(selection);
             }
 
+            // Noise level
+            AddWrappedPropToPage(Settings::AppSettings::ID::NoiseLevel, TypeSerialized::Int, new wxFloatProperty(Strings::Preferences::OPT_NOISE_LEVEL), *page, Effective::Immediately, Strings::Preferences::DESC_NOISE_LEVEL, Settings::AppSettings::NOISE_LEVEL_MIN, Settings::AppSettings::NOISE_LEVEL_MAX);
+
             // Use NTSC for MUS & STR
             AddWrappedPropToPage(Settings::AppSettings::ID::UseNtscForMus, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_NTSC_C64_MODEL_MUS), *page, Effective::Immediately, Strings::Preferences::DESC_NTSC_C64_MODEL_MUS);
 
-            // Strong P+S
+            // Strong P+S (6581)
             AddWrappedPropToPage(Settings::AppSettings::ID::StrongPS, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_STRONG_PS), *page, Effective::Immediately, Strings::Preferences::DESC_STRONG_PS);
 
             // Old 6581 caps (filter related)

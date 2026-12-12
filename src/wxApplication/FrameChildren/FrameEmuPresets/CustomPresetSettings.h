@@ -46,20 +46,36 @@ namespace Settings
 		CustomPresetSettings(const wxString& filename) :
 			SettingsBase(filename)
 		{
-			_settings.ResetTo(_settings.GetDefaultSettings());
-
-			// Override defaults with reduced subset variants
-			_settings.GetOption(AppSettings::ID::DefaultC64Model)->UpdateValue(static_cast<int>(CustomPreset_DefaultC64Model::Force_PAL));
-			_settings.GetOption(AppSettings::ID::DefaultSidModel)->UpdateValue(static_cast<int>(CustomPreset_DefaultSidModel::Force_MOS6581));
 		}
 
 	public:
-		std::vector<Option> GetDefaultSettings() const override
+		/// @brief Same as GetDefaultSettings()
+		static std::vector<Option> GetDefaultSettingsStatic()
 		{
-			return _settings.GetDefaultSettings();
+			std::vector<Settings::Option> defaults = Settings::AppSettings::GetDefaultSettingsStatic();
+
+			#pragma region Override defaults with reduced subset variants
+
+			// DefaultC64Model
+			if (auto it = std::find_if(defaults.begin(), defaults.end(), [](const Settings::Option& opt) { return opt.name == AppSettings::ID::DefaultC64Model; }); it != defaults.end())
+			{
+				it->UpdateValue(static_cast<int>(CustomPreset_DefaultC64Model::Force_PAL));
+			}
+
+			// Force_MOS6581
+			if (auto it = std::find_if(defaults.begin(), defaults.end(), [](const Settings::Option& opt) { return opt.name == AppSettings::ID::DefaultSidModel; }); it != defaults.end())
+			{
+				it->UpdateValue(static_cast<int>(CustomPreset_DefaultSidModel::Force_MOS6581));
+			}
+
+			#pragma endregion
+
+			return defaults;
 		}
 
-	private:
-		Settings::AppSettings _settings;
+		std::vector<Option> GetDefaultSettings() const override
+		{
+			return GetDefaultSettingsStatic();
+		}
 	};
 }

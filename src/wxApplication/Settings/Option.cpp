@@ -1,6 +1,6 @@
 /*
  * This file is part of sidplaywx, a GUI player for Commodore 64 SID music files.
- * Copyright (C) 2021-2022 Jasmin Rutic (bytespiller@gmail.com)
+ * Copyright (C) 2021-2026 Jasmin Rutic (bytespiller@gmail.com)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -68,7 +68,12 @@ namespace Settings
 
 	Option::TypeSerialized Option::GetValueType() const
 	{
-		return static_cast<TypeSerialized>(_value.index());
+		return GetValueType(_value);
+	}
+
+	Option::TypeSerialized Option::GetValueType(const Option::Var& var)
+	{
+		return static_cast<TypeSerialized>(var.index());
 	}
 
 	Option::Var Option::GetValue() const

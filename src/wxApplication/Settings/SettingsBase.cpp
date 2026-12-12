@@ -170,6 +170,7 @@ namespace Settings
 	{
 		if (GetOption(option.name) != nullptr)
 		{
+			__builtin_trap(); // Break here (to prevent propagation to unrelated line, possibly due to wx swallowing things).
 			throw std::runtime_error("Option with the same name already exists!");
 		}
 

@@ -74,6 +74,7 @@ namespace Settings
 			static constexpr const char* const DefaultC64Model = "DefaultC64Model";
 			static constexpr const char* const DefaultSidModel = "DefaultSidModel";
 			static constexpr const char* const UseNtscForMus = "UseNtscForMus";
+			static constexpr const char* const NoiseLevel = "NoiseLevel";
 
 			static constexpr const char* const FilterCurve6581 = "FilterCurve6581";
 			static constexpr const char* const FilterRange6581 = "FilterRange6581";
@@ -184,7 +185,11 @@ namespace Settings
 		static constexpr char PREFERRED_DEFAULT_AUDIO_DEVICE_NAME[] = "";
 #endif
 
-		std::vector<Option> GetDefaultSettings() const override
+		static constexpr int NOISE_LEVEL_MIN = 0;
+		static constexpr int NOISE_LEVEL_MAX = 8;
+
+		/// @brief Same as GetDefaultSettings()
+		static std::vector<Option> GetDefaultSettingsStatic()
 		{
 			return
 			{
@@ -231,6 +236,7 @@ namespace Settings
 				DefaultOption(ID::DefaultSidModel, static_cast<int>(DefaultSidModel::Prefer_MOS6581)),
 				DefaultOption(ID::CombinedWaveformsStrength, static_cast<int>(CombinedWaveformsStrength::AVERAGE)),
 				DefaultOption(ID::UseNtscForMus, true),
+				DefaultOption(ID::NoiseLevel, 5),
 
 				DefaultOption(ID::FilterCurve6581, 0.5),
 				DefaultOption(ID::FilterRange6581, 0.5),
@@ -266,6 +272,11 @@ namespace Settings
 				DefaultOption(ID::MainWindowSize, ""),
 				DefaultOption(ID::MainWindowMaximized, false),
 			};
+		}
+
+		std::vector<Option> GetDefaultSettings() const override
+		{
+			return GetDefaultSettingsStatic();
 		}
 	};
 }

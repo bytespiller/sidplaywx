@@ -155,6 +155,7 @@ namespace
             settings.GetOption(Settings::AppSettings::ID::WaveOffset6581)->GetValueAsDouble(),
             oldCaps,
             settings.GetOption(Settings::AppSettings::ID::StrongPS)->GetValueAsBool(),
+            settings.GetOption(Settings::AppSettings::ID::NoiseLevel)->GetValueAsInt()
         };
     }
 }
