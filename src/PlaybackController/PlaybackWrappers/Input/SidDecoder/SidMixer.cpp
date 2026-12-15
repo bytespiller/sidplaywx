@@ -20,7 +20,6 @@
 #include "MultiSidChannelMatrix.h"
 
 #include <sidplayfp/sidplayfp.h>
-#include <sidplayfp/SidInfo.h>
 
 #include <cmath>
 #include <cstdint>
@@ -101,4 +100,12 @@ void SidMixer::ApplyChannelMatrix(const MultiSidChannelMatrix& matrix)
 			{{matrix.tune3Sid_Third.left, matrix.tune3Sid_Third.right}}    // SID 3
 		}}
 	}};
+}
+
+void SidMixer::ApplyChannelMatrix(const std::vector<SidTuneInfo::pan_t>& pans)
+{
+	// TODO: convert pans to _channelMatrix --> need to extend it as well in the header!
+	// TODO: mixer gain (need to refactor the _sidVolumeFactor in the constructor)
+	// TODO: test what happens if the 4+ SID doesn't have panning defined in its metadata (simulate if needed)
+	// TODO: extend PlaybackMods channels toggles
 }

@@ -18,7 +18,10 @@
 
 #pragma once
 
+#include <sidplayfp/SidTuneInfo.h>
+
 #include <array>
+#include <vector>
 
 struct MultiSidChannelMatrix;
 class sidplayfp;
@@ -26,6 +29,7 @@ class sidplayfp;
 class SidMixer
 {
 public:
+	static constexpr int MAX_SIDS = 15; // Max SID chips supported by the libsidplayfp 3.2.0
 	static constexpr unsigned int LIBSIDPLAYFP_PLAY_CYCLES = 3000; // Roughly 3ms buffer granularity.
 
 public:
@@ -33,11 +37,16 @@ public:
 	SidMixer(SidMixer&) = delete;
 	SidMixer& operator=(const SidMixer&) = delete;
 
-	explicit SidMixer(sidplayfp& sidEngine, unsigned int outChannels);
+	SidMixer(sidplayfp& sidEngine, unsigned int outChannels);
 
 public:
 	void FillBuffer(void* buffer, unsigned long framesPerBuffer);
+
+	// PSID v4 overload
 	void ApplyChannelMatrix(const MultiSidChannelMatrix& matrix);
+
+	// PSID v5 overload
+	void ApplyChannelMatrix(const std::vector<SidTuneInfo::pan_t>& pans);
 
 private:
 	sidplayfp& _sidEngine;
@@ -45,7 +54,7 @@ private:
 	const unsigned int _numSidChips = 0;
 	const float _sidVolumeFactor = 0;
 	const unsigned int _outChannels = 0;
-	short* _sidChipsBuffers[3];
+	short* _sidChipsBuffers[MAX_SIDS];
 
 	int _samplesPos = 0;
 	int _samplesLen = 0;

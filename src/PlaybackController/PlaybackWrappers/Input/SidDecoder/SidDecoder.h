@@ -153,6 +153,7 @@ public:
     void ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable);
     void ToggleFilter(unsigned int sidNum, bool enable);
 
+    /// @brief Sets PSID v4 channel matrix
     void SetChannelMatrix(const MultiSidChannelMatrix& matrix);
 
     void UnloadActiveTune();

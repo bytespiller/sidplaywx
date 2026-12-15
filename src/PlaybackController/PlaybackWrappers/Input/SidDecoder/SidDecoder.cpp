@@ -127,7 +127,25 @@ bool SidDecoder::TryFillBuffer(void* buffer, unsigned long framesPerBuffer)
     if (!_mixer)
     {
         _mixer = std::make_unique<SidMixer>(_sidEngine, _outChannels);
-        _mixer->ApplyChannelMatrix(_channelMatrixCache);
+
+        if (_tune->get().getInfo()->hasPanning())
+        {
+            const int chips = _tune->get().getInfo()->sidChips();
+            std::vector<SidTuneInfo::pan_t> pans;
+            pans.reserve(chips);
+
+            const SidTuneInfo* const tuneInfo = _tune->get().getInfo();
+            for (int i = 0; i < chips; ++i)
+            {
+                pans.emplace_back(tuneInfo->sidPanning(i));
+            }
+
+            _mixer->ApplyChannelMatrix(pans);
+        }
+        else
+        {
+            _mixer->ApplyChannelMatrix(_channelMatrixCache);
+        }
     }
 
     _mixer->FillBuffer(buffer, framesPerBuffer);
@@ -165,15 +183,10 @@ bool SidDecoder::TryInitEmulation(const SidConfig& sidConfig, const FilterConfig
     _outChannels = outChannels;
 
     // Reset the voices enabled status (fourth "voice" is digi samples, added in libsidplayfp v2.10.0)
-    _sidVoicesEnabledStatus =
-    {
-        {true, true, true, true},
-        {true, true, true, true},
-        {true, true, true, true}
-    };
+    _sidVoicesEnabledStatus.assign(SidMixer::MAX_SIDS, {true, true, true, true});
 
     // Reset the filter enabled status
-    _sidFiltersEnabledStatus = {true, true, true};
+    _sidFiltersEnabledStatus.assign(_sidVoicesEnabledStatus.size(), true);
 
     ApplyCanonicalVoiceAndFilterStates();
 
