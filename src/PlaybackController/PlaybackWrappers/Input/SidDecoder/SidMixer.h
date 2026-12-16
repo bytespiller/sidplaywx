@@ -52,12 +52,13 @@ private:
 	sidplayfp& _sidEngine;
 
 	const unsigned int _numSidChips = 0;
-	const float _sidVolumeFactor = 0;
 	const unsigned int _outChannels = 0;
-	short* _sidChipsBuffers[MAX_SIDS];
+	float _sidVolumeFactor[2] = {0.0f, 0.0f};
+	short* _sidChipsBuffers[MAX_SIDS]{};
 
 	int _samplesPos = 0;
 	int _samplesLen = 0;
 
-	std::array<std::array<std::array<float, 2>, 3>, 4> _channelMatrix;
+	// Per-chip stereo panning weights: [chip][channel]
+	std::array<std::array<float, 2>, MAX_SIDS> _channelMatrix{};
 };
