@@ -51,10 +51,10 @@ public:
 private:
 	sidplayfp& _sidEngine;
 
-	const unsigned int _numSidChips = 0;
+	const unsigned int _numChips = 0;
 	const unsigned int _outChannels = 0;
-	float _sidVolumeFactor[2] = {0.0f, 0.0f};
-	short* _sidChipsBuffers[MAX_SIDS]{};
+	float _volumeFactor[2] = {0.0f, 0.0f};
+	short* _chipsBuffers[MAX_SIDS]{};
 
 	int _samplesPos = 0;
 	int _samplesLen = 0;

@@ -28,13 +28,18 @@
 
 SidMixer::SidMixer(sidplayfp& sidEngine, unsigned int outChannels) :
 	_sidEngine(sidEngine),
-	_numSidChips(_sidEngine.installedSIDs()),
+	_numChips(_sidEngine.installedSIDs() + static_cast<int>(_sidEngine.installedOpl())),
 	_outChannels(outChannels)
 {
-	_sidVolumeFactor[0] = (_numSidChips > 0) ? (1.0f / std::sqrt(static_cast<float>(_numSidChips))) : 0.0f;
-	_sidVolumeFactor[1] = _sidVolumeFactor[0];
+	_volumeFactor[0] = (_numChips > 0) ? (1.0f / std::sqrt(static_cast<float>(_numChips))) : 0.0f;
+	_volumeFactor[1] = _volumeFactor[0];
 
-	_sidEngine.buffers(_sidChipsBuffers);
+	_sidEngine.buffers(_chipsBuffers);
+
+	if (_sidEngine.installedOpl())
+	{
+		_chipsBuffers[_numChips - 1] = _sidEngine.oplBuffer();
+	}
 }
 
 void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
@@ -53,10 +58,10 @@ void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
 			{
 				int_least32_t tmp = 0;
 
-				for (unsigned int chip = 0; chip < _numSidChips; ++chip)
+				for (unsigned int chip = 0; chip < _numChips; ++chip)
 				{
 					const float panning = _channelMatrix[chip][channel];
-					tmp += std::lrintf(_sidChipsBuffers[chip][_samplesPos] * _sidVolumeFactor[channel] * panning);
+					tmp += std::lrintf(_chipsBuffers[chip][_samplesPos] * _volumeFactor[channel] * panning);
 				}
 
 				out[written++] = static_cast<short>(std::clamp<int_least32_t>(tmp, SHRT_MIN, SHRT_MAX));
@@ -76,7 +81,7 @@ void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
 
 void SidMixer::ApplyChannelMatrix(const MultiSidChannelMatrix& matrix)
 {
-	switch (_numSidChips)
+	switch (_numChips)
 	{
 		case 1:
 			_channelMatrix[0] = {1.0f, 1.0f};
@@ -107,9 +112,10 @@ void SidMixer::ApplyChannelMatrix(const std::vector<SidTuneInfo::pan_t>& pans)
 		throw("Too much pans!");
 	}
 
-	int totalL = 0;
-	int totalR = 0;
+	int totalL = static_cast<int>(_sidEngine.installedOpl());
+	int totalR = totalL;
 
+	// Panning
 	for (std::size_t chip = 0; chip < pans.size(); ++chip)
 	{
 		const SidTuneInfo::pan_t pan = (_outChannels == 1) ? SidTuneInfo::pan_t::PAN_CENTER : pans[chip];
@@ -136,6 +142,7 @@ void SidMixer::ApplyChannelMatrix(const std::vector<SidTuneInfo::pan_t>& pans)
 		}
 	}
 
-	_sidVolumeFactor[0] = (totalL > 0) ? (1.0f / std::sqrt(static_cast<float>(totalL))) : 0.0f;
-	_sidVolumeFactor[1] = (totalR > 0) ? (1.0f / std::sqrt(static_cast<float>(totalR))) : 0.0f;
+	// Gain
+	_volumeFactor[0] = (totalL > 0) ? (1.0f / std::sqrt(static_cast<float>(totalL))) : 0.0f;
+	_volumeFactor[1] = (totalR > 0) ? (1.0f / std::sqrt(static_cast<float>(totalR))) : 0.0f;
 }
