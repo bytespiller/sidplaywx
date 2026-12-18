@@ -139,6 +139,7 @@ public:
     const SidTuneInfo& GetCurrentSongInfo() const;
     TuneUtil::RomRequirement GetCurrentSongRomRequirement() const;
     int GetCurrentTuneSidChipsRequired() const;
+    bool IsFmOplInstalled() const;
 
     // Calculates the MD5 hash of the current tune. Returns 0 if no tune is loaded.
     const char* CalcCurrentTuneMd5() const;

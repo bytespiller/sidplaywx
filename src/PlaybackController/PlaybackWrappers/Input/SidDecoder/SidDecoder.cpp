@@ -140,6 +140,11 @@ bool SidDecoder::TryFillBuffer(void* buffer, unsigned long framesPerBuffer)
                 pans.emplace_back(tuneInfo->sidPanning(i));
             }
 
+            if (_sidEngine.installedOpl())
+            {
+                pans.emplace_back(SidTuneInfo::pan_t::PAN_CENTER);
+            }
+
             _mixer->ApplyChannelMatrix(pans);
         }
         else
@@ -364,6 +369,11 @@ int SidDecoder::GetCurrentTuneSidChipsRequired() const
     }
 
     return 0;
+}
+
+bool SidDecoder::IsFmOplInstalled() const
+{
+    return _sidEngine.installedOpl();
 }
 
 const char* SidDecoder::CalcCurrentTuneMd5() const

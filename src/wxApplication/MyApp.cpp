@@ -444,6 +444,11 @@ void MyApp::RefreshVirtualStereoState()
 
 void MyApp::RefreshChannelMatrix()
 {
+    if (_playback->IsFmOplInstalled())
+    {
+        return; // TODO: stopgap, should refactor the RefreshChannelMatrix logic...
+    }
+
     MultiSidChannelMatrix newMatrix;
 
     Settings::AppSettings::OutChannels outChannelsMode = static_cast<Settings::AppSettings::OutChannels>(currentSettings->GetOption(Settings::AppSettings::ID::OutChannels)->GetValueAsInt());

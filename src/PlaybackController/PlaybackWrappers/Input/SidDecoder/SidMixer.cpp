@@ -96,6 +96,11 @@ void SidMixer::ApplyChannelMatrix(const MultiSidChannelMatrix& matrix)
 			_channelMatrix[2] = {matrix.tune3Sid_Third.left, matrix.tune3Sid_Third.right};
 			break;
 	}
+
+	if (_sidEngine.installedOpl())
+	{
+		_channelMatrix[3] = {1.0f, 1.0f};
+	}
 }
 
 void SidMixer::ApplyChannelMatrix(const std::vector<SidTuneInfo::pan_t>& pans)

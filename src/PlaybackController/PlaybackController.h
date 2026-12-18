@@ -185,6 +185,7 @@ public:
     const SidTuneInfo& GetCurrentTuneSidInfo() const;
     int GetCurrentTuneSidChipsRequired() const;
     const SidInfo& GetEngineInfo() const;
+    bool IsFmOplInstalled() const;
     bool IsValidSongLoaded() const;
 
     SidConfig::sid_model_t GetCurrentlyEffectiveSidModel() const;

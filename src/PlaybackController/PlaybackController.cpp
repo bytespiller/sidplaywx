@@ -474,6 +474,11 @@ const SidInfo& PlaybackController::GetEngineInfo() const
     return _sidDecoder->GetEngineInfo();
 }
 
+bool PlaybackController::IsFmOplInstalled() const
+{
+    return _sidDecoder->IsFmOplInstalled();
+}
+
 std::string PlaybackController::GetCurrentTuneSpeedDescription() const
 {
     return _sidDecoder->GetEngineInfo().speedString();
