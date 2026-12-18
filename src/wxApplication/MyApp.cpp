@@ -22,7 +22,6 @@
 #include "Helpers/HelpersWx.h"
 #include "SingleInstanceManager/IpcSetup.h"
 #include "../Util/BufferHolder.h"
-#include "../PlaybackController/PlaybackWrappers/Input/SidDecoder/MultiSidChannelMatrix.h"
 #include "../PlaybackController/Util/RomUtil.h"
 #include <wx/stdpaths.h>
 
@@ -182,42 +181,9 @@ bool MyApp::OnInit()
     else // Normal init
     {
         wxFileSystem::AddHandler(new wxZipFSHandler);
-        _playback = std::make_unique<PlaybackController>(); // Must be pre-init here in order for Pa_* methods to be usable immediately.
 
-        const bool useNtscForMus = currentSettings->GetOption(Settings::AppSettings::ID::UseNtscForMus)->GetValueAsBool();
-        const bool initSuccess = _playback->IsAudioOutputPossible() && _playback->TryInit(PlaybackController::SyncedPlaybackConfig(LoadAudioConfig(*currentSettings),
-                                                                                                                                   LoadSidConfig(SidConfig(), *currentSettings),
-                                                                                                                                   LoadFilterConfig(*currentSettings),
-                                                                                                                                   useNtscForMus)
-        );
-
-        if (initSuccess)
+        if (ResetPlaybackController())
         {
-            // Load ROMs
-            const wxString& romPathKernal = Helpers::Wx::Files::AsAbsolutePathIfPossible(currentSettings->GetOption(Settings::AppSettings::ID::RomKernalPath)->GetValueAsString());
-            const wxString& romPathBasic = Helpers::Wx::Files::AsAbsolutePathIfPossible(currentSettings->GetOption(Settings::AppSettings::ID::RomBasicPath)->GetValueAsString());
-            const wxString& romPathChargen = Helpers::Wx::Files::AsAbsolutePathIfPossible(currentSettings->GetOption(Settings::AppSettings::ID::RomChargenPath)->GetValueAsString());
-            const RomUtil::RomStatus& romStatus = _playback->TrySetRoms(romPathKernal.utf8_string(), romPathBasic.utf8_string(), romPathChargen.utf8_string());
-
-            if (!romPathKernal.empty() && !romStatus.IsValidated(RomUtil::RomType::Kernal))
-            {
-                currentSettings->GetOption(Settings::AppSettings::ID::RomKernalPath)->UpdateValue(""); // TODO: remove me after manual clearing is implemented in Prefs!
-                WarnRomLoadFailed(romPathKernal, Strings::Error::MSG_ERR_ROM_KERNAL);
-            }
-
-            if (!romPathBasic.empty() && !romStatus.IsValidated(RomUtil::RomType::Basic))
-            {
-                currentSettings->GetOption(Settings::AppSettings::ID::RomBasicPath)->UpdateValue(""); // TODO: remove me after manual clearing is implemented in Prefs!
-                WarnRomLoadFailed(romPathBasic, Strings::Error::MSG_ERR_ROM_BASIC);
-            }
-
-            if (!romPathChargen.empty() && !romStatus.IsValidated(RomUtil::RomType::Chargen))
-            {
-                currentSettings->GetOption(Settings::AppSettings::ID::RomChargenPath)->UpdateValue(""); // TODO: remove me after manual clearing is implemented in Prefs!
-                WarnRomLoadFailed(romPathChargen, Strings::Error::MSG_ERR_ROM_CHARGEN);
-            }
-
-            // Finalize
             switch (static_cast<Settings::AppSettings::SystemTheme>(currentSettings->GetOption(Settings::AppSettings::ID::SystemTheme)->GetValueAsInt()))
             {
                 case Settings::AppSettings::SystemTheme::Auto:
@@ -230,8 +196,6 @@ bool MyApp::OnInit()
                     SetAppearance(Appearance::Dark);
                     break;
             }
-
-            SubscribeMe(*_playback, SignalsPlaybackController::SIGNAL_SEEKING_CEASED__WORKER_THREAD_CONTEXT, std::bind(&OnSeekingCeased, this));
 
             lastFileListReceptionTime = wxGetLocalTimeMillis(); // Must be before FramePlayer init.
             _framePlayer = new FramePlayer(Strings::FramePlayer::WINDOW_TITLE, wxDefaultPosition, wxDefaultSize, *this);
@@ -251,16 +215,12 @@ bool MyApp::OnInit()
                 lastFileListReceptionTime = wxGetLocalTimeMillis();
                 _framePlayer->DiscoverFilesAndSendToPlaylist(rawFiles, clearPrevious, autoPlay);
             });
-        }
-        else
-        {
-            wxMessageBox(Strings::Error::ERR_INIT_PLAYBACK, Strings::FramePlayer::WINDOW_TITLE, wxICON_ERROR);
-            ResetToDefaultsRecovery(Strings::Error::MSG_ERR_RESET_DEFAULTS_EXIT);
-            return false;
-        }
 
-        return initSuccess;
+            return true;
+        }
     }
+
+    return false;
 }
 
 int MyApp::OnRun()
@@ -339,7 +299,13 @@ void MyApp::Play(const wxString& filename, unsigned int subsong, int preRenderDu
             bufferHolder->size[1] = temp->size[0];
         }
 
+        if (_previousTuneUsedOpl)
+        {
+            ResetPlaybackController(); // TEMP HACK (in fact the whole function being separate and called again is a hack to accomodate weird libsidplayfp 3.2.0 problem)
+        }
+
         status = (bufferHolder == nullptr) ? PlaybackController::PlaybackAttemptStatus::InputError : _playback->TryPlayFromBuffer(filename.utf8_string(), bufferHolder, subsong, preRenderDurationMs);
+        _previousTuneUsedOpl = _playback->IsFmOplInstalled(); // TEMP HACK
     }
 
     switch (status)
@@ -442,40 +408,6 @@ void MyApp::RefreshVirtualStereoState()
     _playback->SetVirtualStereo(offsetMs, sideVolumeFactor);
 }
 
-void MyApp::RefreshChannelMatrix()
-{
-    if (_playback->IsFmOplInstalled())
-    {
-        return; // TODO: stopgap, should refactor the RefreshChannelMatrix logic...
-    }
-
-    MultiSidChannelMatrix newMatrix;
-
-    Settings::AppSettings::OutChannels outChannelsMode = static_cast<Settings::AppSettings::OutChannels>(currentSettings->GetOption(Settings::AppSettings::ID::OutChannels)->GetValueAsInt());
-    if (outChannelsMode != Settings::AppSettings::OutChannels::ForceMono)
-    {
-        const bool shouldFlattenCurrentMultiSidTune = outChannelsMode == Settings::AppSettings::OutChannels::VirtualStereo && _playback->GetCurrentTuneSidChipsRequired() > 1 && currentSettings->GetOption(Settings::AppSettings::ID::VirtualStereoMultiSid)->GetValueAsBool();
-        if (!shouldFlattenCurrentMultiSidTune)
-        {
-            // 2SID
-            newMatrix.tune2Sid_First.left = currentSettings->GetOption(Settings::AppSettings::ID::PanMatrix_2Sid_FirstLeft)->GetValueAsFloat();
-            newMatrix.tune2Sid_First.right = currentSettings->GetOption(Settings::AppSettings::ID::PanMatrix_2Sid_FirstRight)->GetValueAsFloat();
-            newMatrix.tune2Sid_Second.left = currentSettings->GetOption(Settings::AppSettings::ID::PanMatrix_2Sid_SecondLeft)->GetValueAsFloat();
-            newMatrix.tune2Sid_Second.right = currentSettings->GetOption(Settings::AppSettings::ID::PanMatrix_2Sid_SecondRight)->GetValueAsFloat();
-
-            // 3SID
-            newMatrix.tune3Sid_First.left = currentSettings->GetOption(Settings::AppSettings::ID::PanMatrix_3Sid_FirstLeft)->GetValueAsFloat();
-            newMatrix.tune3Sid_First.right = currentSettings->GetOption(Settings::AppSettings::ID::PanMatrix_3Sid_FirstRight)->GetValueAsFloat();
-            newMatrix.tune3Sid_Second.left = currentSettings->GetOption(Settings::AppSettings::ID::PanMatrix_3Sid_SecondLeft)->GetValueAsFloat();
-            newMatrix.tune3Sid_Second.right = currentSettings->GetOption(Settings::AppSettings::ID::PanMatrix_3Sid_SecondRight)->GetValueAsFloat();
-            newMatrix.tune3Sid_Third.left = currentSettings->GetOption(Settings::AppSettings::ID::PanMatrix_3Sid_ThirdLeft)->GetValueAsFloat();
-            newMatrix.tune3Sid_Third.right = currentSettings->GetOption(Settings::AppSettings::ID::PanMatrix_3Sid_ThirdRight)->GetValueAsFloat();
-        }
-    }
-
-    _playback->SetChannelMatrix(newMatrix);
-}
-
 const PlaybackController& MyApp::GetPlaybackInfo() const
 {
     return *_playback;
@@ -570,7 +502,6 @@ void MyApp::FinalizePlaybackStarted()
 
     // Apply the Multi-SID Virtual stereo exclusion option state.
     RefreshVirtualStereoState();
-    RefreshChannelMatrix();
 }
 
 void MyApp::PopSilencer()
@@ -585,4 +516,59 @@ void MyApp::PopSilencer()
             _playback->SetVolume(restoreVolume);
         });
     }
+}
+
+bool MyApp::ResetPlaybackController()
+{
+    if (_playback != nullptr)
+    {
+        UnsubscribeAll();
+    }
+
+    _playback = std::make_unique<PlaybackController>(); // Must be pre-init here in order for Pa_* methods to be usable immediately.
+
+    const bool useNtscForMus = currentSettings->GetOption(Settings::AppSettings::ID::UseNtscForMus)->GetValueAsBool();
+    const bool initSuccess = _playback->IsAudioOutputPossible() && _playback->TryInit(PlaybackController::SyncedPlaybackConfig(LoadAudioConfig(*currentSettings),
+                                                                                                                               LoadSidConfig(SidConfig(), *currentSettings),
+                                                                                                                               LoadFilterConfig(*currentSettings),
+                                                                                                                               useNtscForMus)
+    );
+
+    if (initSuccess)
+    {
+        // Load ROMs
+        const wxString& romPathKernal = Helpers::Wx::Files::AsAbsolutePathIfPossible(currentSettings->GetOption(Settings::AppSettings::ID::RomKernalPath)->GetValueAsString());
+        const wxString& romPathBasic = Helpers::Wx::Files::AsAbsolutePathIfPossible(currentSettings->GetOption(Settings::AppSettings::ID::RomBasicPath)->GetValueAsString());
+        const wxString& romPathChargen = Helpers::Wx::Files::AsAbsolutePathIfPossible(currentSettings->GetOption(Settings::AppSettings::ID::RomChargenPath)->GetValueAsString());
+        const RomUtil::RomStatus& romStatus = _playback->TrySetRoms(romPathKernal.utf8_string(), romPathBasic.utf8_string(), romPathChargen.utf8_string());
+
+        if (!romPathKernal.empty() && !romStatus.IsValidated(RomUtil::RomType::Kernal))
+        {
+            currentSettings->GetOption(Settings::AppSettings::ID::RomKernalPath)->UpdateValue(""); // TODO: remove me after manual clearing is implemented in Prefs!
+            WarnRomLoadFailed(romPathKernal, Strings::Error::MSG_ERR_ROM_KERNAL);
+        }
+
+        if (!romPathBasic.empty() && !romStatus.IsValidated(RomUtil::RomType::Basic))
+        {
+            currentSettings->GetOption(Settings::AppSettings::ID::RomBasicPath)->UpdateValue(""); // TODO: remove me after manual clearing is implemented in Prefs!
+            WarnRomLoadFailed(romPathBasic, Strings::Error::MSG_ERR_ROM_BASIC);
+        }
+
+        if (!romPathChargen.empty() && !romStatus.IsValidated(RomUtil::RomType::Chargen))
+        {
+            currentSettings->GetOption(Settings::AppSettings::ID::RomChargenPath)->UpdateValue(""); // TODO: remove me after manual clearing is implemented in Prefs!
+            WarnRomLoadFailed(romPathChargen, Strings::Error::MSG_ERR_ROM_CHARGEN);
+        }
+
+        // Finalize
+        SubscribeMe(*_playback, SignalsPlaybackController::SIGNAL_SEEKING_CEASED__WORKER_THREAD_CONTEXT, std::bind(&OnSeekingCeased, this));
+    }
+    else
+    {
+        wxMessageBox(Strings::Error::ERR_INIT_PLAYBACK, Strings::FramePlayer::WINDOW_TITLE, wxICON_ERROR);
+        ResetToDefaultsRecovery(Strings::Error::MSG_ERR_RESET_DEFAULTS_EXIT);
+        return false;
+    }
+
+    return initSuccess;
 }

@@ -17,7 +17,6 @@
  */
 
 #include "SidMixer.h"
-#include "MultiSidChannelMatrix.h"
 
 #include <sidplayfp/sidplayfp.h>
 
@@ -26,20 +25,18 @@
 #include <climits>
 #include <cstdint>
 
-SidMixer::SidMixer(sidplayfp& sidEngine, unsigned int outChannels) :
+SidMixer::SidMixer(sidplayfp& sidEngine, unsigned int outChannels, const std::vector<SidTuneInfo::pan_t>& sidPans) :
 	_sidEngine(sidEngine),
 	_numChips(_sidEngine.installedSIDs() + static_cast<int>(_sidEngine.installedOpl())),
 	_outChannels(outChannels)
 {
-	_volumeFactor[0] = (_numChips > 0) ? (1.0f / std::sqrt(static_cast<float>(_numChips))) : 0.0f;
-	_volumeFactor[1] = _volumeFactor[0];
-
 	_sidEngine.buffers(_chipsBuffers);
-
 	if (_sidEngine.installedOpl())
 	{
 		_chipsBuffers[_numChips - 1] = _sidEngine.oplBuffer();
 	}
+
+	ApplyChannelMatrix(sidPans);
 }
 
 void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
@@ -79,71 +76,72 @@ void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
 	}
 }
 
-void SidMixer::ApplyChannelMatrix(const MultiSidChannelMatrix& matrix)
+void SidMixer::ApplyChannelMatrix(std::vector<SidTuneInfo::pan_t> pans)
 {
-	switch (_numChips)
-	{
-		case 1:
-			_channelMatrix[0] = {1.0f, 1.0f};
-			break;
-		case 2:
-			_channelMatrix[0] = {matrix.tune2Sid_First.left, matrix.tune2Sid_First.right};
-			_channelMatrix[1] = {matrix.tune2Sid_Second.left, matrix.tune2Sid_Second.right};
-			break;
-		case 3:
-			_channelMatrix[0] = {matrix.tune3Sid_First.left, matrix.tune3Sid_First.right};
-			_channelMatrix[1] = {matrix.tune3Sid_Second.left, matrix.tune3Sid_Second.right};
-			_channelMatrix[2] = {matrix.tune3Sid_Third.left, matrix.tune3Sid_Third.right};
-			break;
-	}
+	int totalL = 0;
+	int totalR = 0;
 
-	if (_sidEngine.installedOpl())
-	{
-		_channelMatrix[3] = {1.0f, 1.0f};
-	}
-}
-
-void SidMixer::ApplyChannelMatrix(const std::vector<SidTuneInfo::pan_t>& pans)
-{
 	if (pans.empty())
 	{
-		__builtin_trap();
-		throw("Empty pans!");
-	}
+		for (size_t i = 0; i < MAX_CHIPS; ++i)
+        {
+            _channelMatrix[i] = {1.0f, 1.0f};
+        }
 
-	if (pans.size() > MAX_SIDS)
-	{
-		__builtin_trap();
-		throw("Too much pans!");
-	}
-
-	int totalL = static_cast<int>(_sidEngine.installedOpl());
-	int totalR = totalL;
-
-	// Panning
-	for (std::size_t chip = 0; chip < pans.size(); ++chip)
-	{
-		const SidTuneInfo::pan_t pan = (_outChannels == 1) ? SidTuneInfo::pan_t::PAN_CENTER : pans[chip];
-		switch (pan)
+		const unsigned int chips = _sidEngine.installedSIDs();
+		switch (chips)
 		{
-			case SidTuneInfo::pan_t::PAN_CENTER:
-				_channelMatrix[chip] = {1.0f, 1.0f};
-				++totalL;
-				++totalR;
+			case 2:
+				_channelMatrix[1] = {{1.0f, 0.5f}};
 				break;
-			case SidTuneInfo::pan_t::PAN_LEFT:
-				_channelMatrix[chip] = {1.0f, 0.0f};
-				++totalL;
+			case 3:
+				_channelMatrix[0] = {{1.0f, 0.5f}};
+				_channelMatrix[2] = {{0.5f, 1.0f}};
 				break;
-			case SidTuneInfo::pan_t::PAN_RIGHT:
-				_channelMatrix[chip] = {0.0f, 1.0f};
-				++totalR;
-				break;
-#ifndef NDEBUG
-			default:
-				__builtin_trap();
-				throw("Undefined case!");
-#endif
+		}
+
+		totalL = chips;
+		totalR = totalL;
+	}
+	else
+	{
+		if (pans.size() > MAX_CHIPS)
+		{
+			__builtin_trap();
+			throw("Too much pans!");
+		}
+
+		if (_sidEngine.installedOpl())
+		{
+			pans.emplace_back(SidTuneInfo::pan_t::PAN_CENTER);
+			++totalL;
+			++totalR;
+		}
+
+		for (std::size_t chip = 0; chip < pans.size(); ++chip)
+		{
+			const SidTuneInfo::pan_t pan = (_outChannels == 1) ? SidTuneInfo::pan_t::PAN_CENTER : pans[chip];
+			switch (pan)
+			{
+				case SidTuneInfo::pan_t::PAN_CENTER:
+					_channelMatrix[chip] = {1.0f, 1.0f};
+					++totalL;
+					++totalR;
+					break;
+				case SidTuneInfo::pan_t::PAN_LEFT:
+					_channelMatrix[chip] = {1.0f, 0.0f};
+					++totalL;
+					break;
+				case SidTuneInfo::pan_t::PAN_RIGHT:
+					_channelMatrix[chip] = {0.0f, 1.0f};
+					++totalR;
+					break;
+	#ifndef NDEBUG
+				default:
+					__builtin_trap();
+					throw("Undefined case!");
+	#endif
+			}
 		}
 	}
 

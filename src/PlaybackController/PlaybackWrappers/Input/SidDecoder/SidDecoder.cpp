@@ -126,12 +126,12 @@ bool SidDecoder::TryFillBuffer(void* buffer, unsigned long framesPerBuffer)
 {
     if (!_mixer)
     {
-        _mixer = std::make_unique<SidMixer>(_sidEngine, _outChannels);
+
+        std::vector<SidTuneInfo::pan_t> pans;
+        const int chips = _tune->get().getInfo()->sidChips();
 
         if (_tune->get().getInfo()->hasPanning())
         {
-            const int chips = _tune->get().getInfo()->sidChips();
-            std::vector<SidTuneInfo::pan_t> pans;
             pans.reserve(chips);
 
             const SidTuneInfo* const tuneInfo = _tune->get().getInfo();
@@ -139,18 +139,9 @@ bool SidDecoder::TryFillBuffer(void* buffer, unsigned long framesPerBuffer)
             {
                 pans.emplace_back(tuneInfo->sidPanning(i));
             }
-
-            if (_sidEngine.installedOpl())
-            {
-                pans.emplace_back(SidTuneInfo::pan_t::PAN_CENTER);
-            }
-
-            _mixer->ApplyChannelMatrix(pans);
         }
-        else
-        {
-            _mixer->ApplyChannelMatrix(_channelMatrixCache);
-        }
+
+        _mixer = std::make_unique<SidMixer>(_sidEngine, _outChannels, pans);
     }
 
     _mixer->FillBuffer(buffer, framesPerBuffer);
@@ -170,6 +161,9 @@ bool SidDecoder::TryInitEmulation(const SidConfig& sidConfig, const FilterConfig
     }
 
     _filterConfigCache = std::make_unique<FilterConfig>(filterConfig);
+    // TODO: see about SidConfig::opl_model_t
+    // TODO: see about SidConfig::forceOpl
+
     _rs.filter6581Curve(_filterConfigCache->filter6581Curve);
     _rs.filter6581Range(_filterConfigCache->filter6581Range);
     _rs.filter8580Curve(_filterConfigCache->filter8580Curve);
@@ -181,14 +175,11 @@ bool SidDecoder::TryInitEmulation(const SidConfig& sidConfig, const FilterConfig
     _rs.enableStrongPS(_filterConfigCache->enableStrongPS); // TODO: remove if useless in practice
     _rs.setNoiseLevel(_filterConfigCache->noiseLevel);
 
-    // TODO: see about SidConfig::opl_model_t
-    // TODO: see about SidConfig::forceOpl
-
     _useNtscForMus = useNtscForMus;
     _outChannels = outChannels;
 
     // Reset the voices enabled status (fourth "voice" is digi samples, added in libsidplayfp v2.10.0)
-    _sidVoicesEnabledStatus.assign(SidMixer::MAX_SIDS, {true, true, true, true});
+    _sidVoicesEnabledStatus.assign(SidMixer::MAX_CHIPS, {true, true, true, true});
 
     // Reset the filter enabled status
     _sidFiltersEnabledStatus.assign(_sidVoicesEnabledStatus.size(), true);
@@ -479,15 +470,6 @@ void SidDecoder::ToggleFilter(unsigned int sidNum, bool enable)
     if (!_seeking)
     {
         _sidEngine.filter(sidNum, enable);
-    }
-}
-
-void SidDecoder::SetChannelMatrix(const MultiSidChannelMatrix& matrix)
-{
-    _channelMatrixCache = matrix;
-    if (_mixer != nullptr)
-    {
-        _mixer->ApplyChannelMatrix(_channelMatrixCache);
     }
 }
 

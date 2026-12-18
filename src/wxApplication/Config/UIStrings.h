@@ -269,47 +269,7 @@ namespace Strings
 		inline constexpr const char* const DESC_OUT_FXVIRTUALSTEREO_SIDE_VOLUME("Volume allocation of sides vs. center.\n- Min: 0.1 = center-focused sound stage (ball).\n- Max: 0.4 = wide-dispersed sound stage (donut).\n- Default: 0.18");
 
 		inline constexpr const char* const OPT_OUT_FXVIRTUALSTEREO_MULTISID("Multi-SID tunes Virtual stereo");
-		inline constexpr const char* const DESC_OUT_FXVIRTUALSTEREO_MULTISID("Governs whether the Virtual stereo applies to multi-SID tunes as well.\n- Enable to use the Virtual stereo with multi-SID tunes too (no hard-panning).\n- Disable to use the Multi-SID channel matrix for them instead (Normal). This will also eliminate any edge-case clipping/crackling.\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		#pragma region Multi-SID panning matrix (TODO: add support for 4SID once it becomes possible)
-
-		inline constexpr const char* const CATEGORY_MULTISID_PANNING_MATRIX("Multi-SID channel matrix");
-		inline constexpr const char* const DESC_CATEGORY_MULTISID_PANNING_MATRIX("Per-chip per-channel volume matrix allows advanced users to tweak multi-SID panning in detail.\nThis applies only to multi-SID tune types (2SID, 3SID, MUS+STR).\n\nThis large category is collapsed by default.");
-
-		// 2SID panning matrix
-		inline constexpr const char* const CATEGORY_2SID_PANNING_MATRIX("2SID tunes");
-		inline constexpr const char* const DESC_CATEGORY_2SID_PANNING_MATRIX("Per-chip channel volume matrix for tunes utilizing 2 SID chips.");
-
-		inline constexpr const char* const OPT_2SID_FIRST_LEFT("SID 1: Left");
-		inline constexpr const char* const DESC_2SID_FIRST_LEFT("SID 1 left volume when playing 2SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-		inline constexpr const char* const OPT_2SID_FIRST_RIGHT("SID 1: Right");
-		inline constexpr const char* const DESC_2SID_FIRST_RIGHT("SID 1 right volume when playing 2SID tunes.\nDefault: 0.5\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		inline constexpr const char* const OPT_2SID_SECOND_LEFT("SID 2: Left");
-		inline constexpr const char* const DESC_2SID_SECOND_LEFT("SID 2 left volume when playing 2SID tunes.\nDefault: 0.5\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-		inline constexpr const char* const OPT_2SID_SECOND_RIGHT("SID 2: Right");
-		inline constexpr const char* const DESC_2SID_SECOND_RIGHT("SID 2 right volume when playing 2SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		// 3SID panning matrix
-		inline constexpr const char* const CATEGORY_3SID_PANNING_MATRIX("3SID tunes");
-		inline constexpr const char* const DESC_CATEGORY_3SID_PANNING_MATRIX("Per-chip channel volume matrix for tunes utilizing 3 SID chips.");
-
-		inline constexpr const char* const OPT_3SID_FIRST_LEFT("SID 1: Left");
-		inline constexpr const char* const DESC_3SID_FIRST_LEFT("SID 1 left volume when playing 3SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-		inline constexpr const char* const OPT_3SID_FIRST_RIGHT("SID 1: Right");
-		inline constexpr const char* const DESC_3SID_FIRST_RIGHT("SID 1 right volume when playing 3SID tunes.\nDefault: 0.5\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		inline constexpr const char* const OPT_3SID_SECOND_LEFT("SID 2: Left");
-		inline constexpr const char* const DESC_3SID_SECOND_LEFT("SID 2 left volume when playing 3SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-		inline constexpr const char* const OPT_3SID_SECOND_RIGHT("SID 2: Right");
-		inline constexpr const char* const DESC_3SID_SECOND_RIGHT("SID 2 right volume when playing 3SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		inline constexpr const char* const OPT_3SID_THIRD_LEFT("SID 3: Left");
-		inline constexpr const char* const DESC_3SID_THIRD_LEFT("SID 3 left volume when playing 3SID tunes.\nDefault: 0.5\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-		inline constexpr const char* const OPT_3SID_THIRD_RIGHT("SID 3: Right");
-		inline constexpr const char* const DESC_3SID_THIRD_RIGHT("SID 3 right volume when playing 3SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		#pragma endregion
+		inline constexpr const char* const DESC_OUT_FXVIRTUALSTEREO_MULTISID("Governs whether the Virtual stereo applies to multi-SID tunes as well.\n- Enable to use the Virtual stereo with multi-SID tunes too (no hard-panning).\n- Disable to use the standard or tune-specified (PSIDv5) panning law (default). This will also eliminate any edge-case clipping/crackling.\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
 
 		// Playback
 		inline constexpr const char* const CATEGORY_PLAYBACK_BEHAVIOR("Playback");

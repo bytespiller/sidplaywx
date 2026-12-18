@@ -77,7 +77,6 @@ private:
     void FillPropertyGrid();
     FramePrefs::WrappedProp& GetWrappedProp(const wxPGProperty& property);
     void EnableOrDisableVirtualStereoProps();
-    void EnableOrDisableMultiSidVolumeMatrixProps();
 
 private:
     void OnPropertyGridChanging(wxPropertyGridEvent& evt);
@@ -86,8 +85,6 @@ private:
     void OnButtonApply(wxCommandEvent& evt);
     void OnButtonOk(wxCommandEvent& evt);
     void OnButtonCancel(wxCommandEvent& evt);
-
-    void ImmediatelyRefreshChannelMatrix();
 
 private:
     MyApp& _app;

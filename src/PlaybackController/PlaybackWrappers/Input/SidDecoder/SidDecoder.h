@@ -18,7 +18,6 @@
 
 #pragma once
 
-#include "MultiSidChannelMatrix.h"
 #include "SidMixer.h"
 #include "TuneUtil.h"
 #include "../../IBufferWriter.h"
@@ -154,9 +153,6 @@ public:
     void ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable);
     void ToggleFilter(unsigned int sidNum, bool enable);
 
-    /// @brief Sets PSID v4 channel matrix
-    void SetChannelMatrix(const MultiSidChannelMatrix& matrix);
-
     void UnloadActiveTune();
 
 private:
@@ -170,7 +166,6 @@ private:
     bool _seeking = false;
     int _outChannels = 0;
     std::unique_ptr<SidMixer> _mixer;
-    MultiSidChannelMatrix _channelMatrixCache;
     SidConfig _sidConfigCache;
     std::unique_ptr<FilterConfig> _filterConfigCache;
     SidVoicesEnabledStatus _sidVoicesEnabledStatus;
