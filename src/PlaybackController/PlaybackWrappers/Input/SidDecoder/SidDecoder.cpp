@@ -158,7 +158,6 @@ bool SidDecoder::TryInitEmulation(const SidConfig& sidConfig, const FilterConfig
     _rs.offset6581(_filterConfigCache->waveOffset6581);
 
     _rs.set6581caps(_filterConfigCache->enableOld6581caps);
-    _rs.enableStrongPS(_filterConfigCache->enableStrongPS); // TODO: remove if useless in practice
     _rs.setNoiseLevel(_filterConfigCache->noiseLevel);
 
     _useNtscForMus = useNtscForMus;

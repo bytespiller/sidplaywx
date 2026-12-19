@@ -184,6 +184,9 @@ namespace Strings
 		inline constexpr const char* const SAVE_PROMPT_CONFIRM_OVERWRITE("Overwrite: %s?");
 		inline constexpr const char* const SAVE_PROMPT_CONFIRM_DELETE("Delete preset: %s?");
 
+		inline constexpr const char* const COMMON_ENALBED("Enabled");
+		inline constexpr const char* const COMMON_DISABLED("Disabled");
+
 		inline constexpr const char* const TOOLTIP_BTN_PRESET_ADD("Save preset");
 		inline constexpr const char* const TOOLTIP_BTN_PRESET_REMOVE("Delete selected preset");
 
@@ -374,9 +377,6 @@ namespace Strings
 		inline constexpr const char* const ITEM_COMBINED_WAVEFORMS_STRENGTH_AVERAGE("Average");
 		inline constexpr const char* const ITEM_COMBINED_WAVEFORMS_STRENGTH_WEAK("Weak");
 		inline constexpr const char* const ITEM_COMBINED_WAVEFORMS_STRENGTH_STRONG("Strong");
-
-		inline constexpr const char* const OPT_STRONG_PS("Enable strong P+S (SID 6581)");
-		inline constexpr const char* const DESC_STRONG_PS("Set strong Pulse and Saw for 6581 model (default disabled).\n\nPrevents top-bit pulldown on Pulse + Sawtooth waveforms, matching louder chip revisions.\n\nNote: ongoing playback will stop when changing this setting.");
 
 		inline constexpr const char* const OPT_FILTER_CURVE_6581("Filter curve (SID 6581)");
 		inline constexpr const char* const OPT_FILTER_RANGE_6581("Filter range (SID 6581)");

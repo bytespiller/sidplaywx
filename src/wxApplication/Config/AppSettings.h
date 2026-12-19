@@ -72,7 +72,6 @@ namespace Settings
 			static constexpr const char* const WaveOffset6581 = "WaveOffset6581";
 
 			static constexpr const char* const Old6581caps = "Old6581caps";
-			static constexpr const char* const StrongPS = "StrongPS";
 			static constexpr const char* const DigiBoost = "DigiBoost";
 
 			static constexpr const char* const RomKernalPath = "RomKernalPath";
@@ -221,7 +220,6 @@ namespace Settings
 				DefaultOption(ID::WaveOffset6581, 0.0),
 
 				DefaultOption(ID::Old6581caps, static_cast<int>(SidCaps::New_C470PF)),
-				DefaultOption(ID::StrongPS, false),
 				DefaultOption(ID::DigiBoost, false),
 
 				DefaultOption(ID::RomKernalPath, ""),
