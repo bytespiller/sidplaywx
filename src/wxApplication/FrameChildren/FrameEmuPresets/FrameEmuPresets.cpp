@@ -125,6 +125,11 @@ void FrameEmuPresets::ExternalEnableApplyButton(PassKey<FramePlayer>)
     }
 }
 
+void FrameEmuPresets::ExternalResetPreset(PassKey<FramePrefs>)
+{
+    ResetPreset();
+}
+
 void FrameEmuPresets::OnCharHook(wxKeyEvent& evt)
 {
     if (evt.GetKeyCode() == WXK_ESCAPE)

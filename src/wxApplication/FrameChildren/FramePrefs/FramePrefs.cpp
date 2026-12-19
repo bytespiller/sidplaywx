@@ -17,6 +17,8 @@
  */
 
 #include "FramePrefs.h"
+
+#include "../FrameEmuPresets/FrameEmuPresets.h"
 #include "../../MyApp.h"
 #include "../../Config/AppSettings.h"
 #include "../../Config/UIStrings.h"
@@ -55,10 +57,11 @@ namespace
 
 static bool __destroyed = false;
 
-FramePrefs::FramePrefs(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app, FramePlayer& framePlayer)
+FramePrefs::FramePrefs(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app, FramePlayer& framePlayer, FrameEmuPresets* frameEmuPresets)
     : wxDialog(parent, wxID_ANY, title, pos, size, wxCAPTION | wxRESIZE_BORDER | wxSTAY_ON_TOP),
     _app(app),
-    _framePlayer(framePlayer)
+    _framePlayer(framePlayer),
+    _frameEmuPresets(frameEmuPresets)
 {
     __destroyed = false;
 
@@ -657,6 +660,11 @@ void FramePrefs::OnButtonApply(wxCommandEvent& /*evt*/)
             if (requiresAppRestart)
             {
                 wxMessageBox(Strings::Preferences::MSG_APP_RESTART_REQUIRED, Strings::Preferences::WINDOW_TITLE);
+            }
+
+            if (_frameEmuPresets != nullptr)
+            {
+                _frameEmuPresets->ExternalResetPreset({});
             }
         }
     }

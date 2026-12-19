@@ -30,13 +30,14 @@
 #include <map>
 #include <memory>
 
+class FrameEmuPresets;
 class MyApp;
 
 class FramePrefs : public wxDialog
 {
 public:
     FramePrefs() = delete;
-    FramePrefs(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app, FramePlayer& framePlayer);
+    FramePrefs(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app, FramePlayer& framePlayer, FrameEmuPresets* frameEmuPresets);
 
 public:
     bool Destroy() override;
@@ -89,6 +90,7 @@ private:
 private:
     MyApp& _app;
     FramePlayer& _framePlayer;
+    FrameEmuPresets* _frameEmuPresets;
     wxPanel* _panel;
     std::unique_ptr<FrameElements::ElementsPrefs> _ui;
     WrappedProps _wrappedProps;
