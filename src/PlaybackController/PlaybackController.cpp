@@ -306,6 +306,7 @@ void PlaybackController::Stop()
         }
 
         _state = State::Stopped;
+        EmitSignal(SignalsPlaybackController::SIGNAL_PLAYBACK_STOPPED);
     }
 }
 
@@ -430,7 +431,6 @@ void PlaybackController::SetVirtualStereo(unsigned int offsetMs, float sideVolum
     if (stopPreRenderIfChanged && mixingChanged && _preRender != nullptr)
     {
         Stop();
-        EmitSignal(SignalsPlaybackController::SIGNAL_PLAYBACK_STATE_CHANGED);
     }
 
     _portAudioOutput->SetVirtualStereo(offsetMs, sideVolumeFactor);

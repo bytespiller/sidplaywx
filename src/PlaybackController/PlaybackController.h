@@ -37,6 +37,7 @@ enum class SignalsPlaybackController
     SIGNAL_VOICE_TOGGLED,
     SIGNAL_AUDIO_DEVICE_CHANGED,
     SIGNAL_PLAYBACK_STATE_CHANGED,
+    SIGNAL_PLAYBACK_STOPPED
 };
 
 class PlaybackController : public SimpleSignalProvider<SignalsPlaybackController>
