@@ -21,6 +21,7 @@
 #include <sidplayfp/SidTuneInfo.h>
 
 #include <array>
+#include <atomic>
 #include <vector>
 
 class sidplayfp;
@@ -28,33 +29,32 @@ class sidplayfp;
 class SidMixer
 {
 public:
-	static constexpr int MAX_CHIPS = 15; // Max chips supported by the libsidplayfp 3.2.0 (it's likely 15 + OPL but may be 15 total, not sure atm)
+	static constexpr int MAX_CHIPS = 15 + 1; // Max chips supported by the libsidplayfp 3.2.0 (it's likely 15 + OPL but may be 15 total, not sure atm)
 	static constexpr unsigned int LIBSIDPLAYFP_PLAY_CYCLES = 3000; // Roughly 3ms buffer granularity.
 
 public:
 	SidMixer() = delete;
-	SidMixer(SidMixer&) = delete;
+	SidMixer(const SidMixer&) = delete;
 	SidMixer& operator=(const SidMixer&) = delete;
 
 	SidMixer(sidplayfp& sidEngine, unsigned int outChannels, const std::vector<SidTuneInfo::pan_t>& sidPans);
 
 public:
 	void FillBuffer(void* buffer, unsigned long framesPerBuffer);
-
-private:
 	void ApplyChannelMatrix(std::vector<SidTuneInfo::pan_t> pans);
+	bool IsChannelMatrixMono() const;
 
 private:
 	sidplayfp& _sidEngine;
 
 	const unsigned int _numChips = 0;
 	const unsigned int _outChannels = 0;
-	float _volumeFactor[2] = {0.0f, 0.0f};
 	short* _chipsBuffers[MAX_CHIPS]{};
 
 	int _samplesPos = 0;
 	int _samplesLen = 0;
 
 	// Per-chip stereo panning weights: [chip][channel]
-	std::array<std::array<float, 2>, MAX_CHIPS> _channelMatrix{};
+	std::array<std::array<std::atomic<float>, 2>, MAX_CHIPS> _channelMatrix{};
+	std::array<std::atomic<float>, 2> _volumeFactor{};
 };

@@ -111,7 +111,8 @@ bool PlaybackController::TryInit(const SyncedPlaybackConfig& config)
         throw std::runtime_error("TryInit called more than once on the same PlaybackController instance."); // Instead you should destroy the failed instance, and TryInit a new one.
     }
 
-    _sidDecoder = std::make_unique<SidDecoder>();
+    const bool forceMonoMixing = (_sidDecoder) ? _sidDecoder->IsForcingMonoMixing() : false;
+    _sidDecoder = std::make_unique<SidDecoder>(forceMonoMixing);
 
     const bool sidInitSuccess = TryResetSidDecoder(config);
     const bool audioInitSuccess = TryResetAudioOutput(config.audioConfig, false);
@@ -424,8 +425,15 @@ double PlaybackController::GetPlaybackSpeedFactor() const
     return _playbackSpeedFactor;
 }
 
-void PlaybackController::SetVirtualStereo(unsigned int offsetMs, float sideVolumeFactor)
+void PlaybackController::SetVirtualStereo(unsigned int offsetMs, float sideVolumeFactor, bool stopPreRenderIfChanged)
 {
+    const bool mixingChanged = _sidDecoder->ForceMonoMixing(offsetMs > 0);
+    if (stopPreRenderIfChanged && mixingChanged && _preRender != nullptr)
+    {
+        Stop();
+        EmitSignal(SignalsPlaybackController::SIGNAL_PLAYBACK_STATE_CHANGED);
+    }
+
     _portAudioOutput->SetVirtualStereo(offsetMs, sideVolumeFactor);
 }
 

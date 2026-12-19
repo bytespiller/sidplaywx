@@ -41,6 +41,18 @@ SidMixer::SidMixer(sidplayfp& sidEngine, unsigned int outChannels, const std::ve
 
 void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
 {
+	// Ensure concurrency safety (due to ApplyChannelMatrix())
+	float localMatrix[MAX_CHIPS][2];
+	for (unsigned int c = 0; c < _numChips; ++c) {
+		localMatrix[c][0] = _channelMatrix[c][0].load(std::memory_order_relaxed);
+		localMatrix[c][1] = _channelMatrix[c][1].load(std::memory_order_relaxed);
+	}
+	const float localVol[2] = {
+		_volumeFactor[0].load(std::memory_order_relaxed),
+		_volumeFactor[1].load(std::memory_order_relaxed)
+	};
+
+	// Fill buffer
 	short* const out = static_cast<short*>(buffer);
 	const unsigned long capacity = framesPerBuffer * _outChannels;
 
@@ -57,17 +69,18 @@ void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
 
 				for (unsigned int chip = 0; chip < _numChips; ++chip)
 				{
-					const float panning = _channelMatrix[chip][channel];
-					tmp += std::lrintf(_chipsBuffers[chip][_samplesPos] * _volumeFactor[channel] * panning);
+					const float panning = localMatrix[chip][channel];
+					tmp += std::lrintf(_chipsBuffers[chip][_samplesPos] * localVol[channel] * panning);
 				}
 
 				out[written++] = static_cast<short>(std::clamp<int_least32_t>(tmp, SHRT_MIN, SHRT_MAX));
 
-				if (written == capacity) [[unlikely]]
-				{
-					++_samplesPos;
-					return; // overflow pending
-				}
+			}
+
+			if (written == capacity) [[unlikely]]
+			{
+				++_samplesPos;
+				return; // overflow pending
 			}
 		}
 
@@ -78,25 +91,30 @@ void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
 
 void SidMixer::ApplyChannelMatrix(std::vector<SidTuneInfo::pan_t> pans)
 {
+	auto setPan = [this](std::size_t chip, float left, float right) {
+		_channelMatrix[chip][0].store(left, std::memory_order_relaxed);
+		_channelMatrix[chip][1].store(right, std::memory_order_relaxed);
+	};
+
 	int totalL = 0;
 	int totalR = 0;
 
 	if (pans.empty())
 	{
 		for (size_t i = 0; i < MAX_CHIPS; ++i)
-        {
-            _channelMatrix[i] = {1.0f, 1.0f};
-        }
+		{
+			setPan(i, 1.0f, 1.0f);
+		}
 
 		const unsigned int chips = _sidEngine.installedSIDs();
 		switch (chips)
 		{
 			case 2:
-				_channelMatrix[1] = {{1.0f, 0.5f}};
+				setPan(1, 1.0f, 0.5f);
 				break;
 			case 3:
-				_channelMatrix[0] = {{1.0f, 0.5f}};
-				_channelMatrix[2] = {{0.5f, 1.0f}};
+				setPan(0, 1.0f, 0.5f);
+				setPan(2, 0.5f, 1.0f);
 				break;
 		}
 
@@ -105,17 +123,15 @@ void SidMixer::ApplyChannelMatrix(std::vector<SidTuneInfo::pan_t> pans)
 	}
 	else
 	{
+		if (_sidEngine.installedOpl())
+		{
+			pans.emplace_back(SidTuneInfo::pan_t::PAN_CENTER);
+		}
+
 		if (pans.size() > MAX_CHIPS)
 		{
 			__builtin_trap();
 			throw("Too much pans!");
-		}
-
-		if (_sidEngine.installedOpl())
-		{
-			pans.emplace_back(SidTuneInfo::pan_t::PAN_CENTER);
-			++totalL;
-			++totalR;
 		}
 
 		for (std::size_t chip = 0; chip < pans.size(); ++chip)
@@ -124,16 +140,16 @@ void SidMixer::ApplyChannelMatrix(std::vector<SidTuneInfo::pan_t> pans)
 			switch (pan)
 			{
 				case SidTuneInfo::pan_t::PAN_CENTER:
-					_channelMatrix[chip] = {1.0f, 1.0f};
+					setPan(chip, 1.0f, 1.0f);
 					++totalL;
 					++totalR;
 					break;
 				case SidTuneInfo::pan_t::PAN_LEFT:
-					_channelMatrix[chip] = {1.0f, 0.0f};
+					setPan(chip, 1.0f, 0.0f);
 					++totalL;
 					break;
 				case SidTuneInfo::pan_t::PAN_RIGHT:
-					_channelMatrix[chip] = {0.0f, 1.0f};
+					setPan(chip, 0.0f, 1.0f);
 					++totalR;
 					break;
 	#ifndef NDEBUG
@@ -146,6 +162,27 @@ void SidMixer::ApplyChannelMatrix(std::vector<SidTuneInfo::pan_t> pans)
 	}
 
 	// Gain
-	_volumeFactor[0] = (totalL > 0) ? (1.0f / std::sqrt(static_cast<float>(totalL))) : 0.0f;
-	_volumeFactor[1] = (totalR > 0) ? (1.0f / std::sqrt(static_cast<float>(totalR))) : 0.0f;
+	_volumeFactor[0].store((totalL > 0) ? (1.0f / std::sqrt(static_cast<float>(totalL))) : 1.0f, std::memory_order_relaxed);
+	_volumeFactor[1].store((totalR > 0) ? (1.0f / std::sqrt(static_cast<float>(totalR))) : 1.0f, std::memory_order_relaxed);
+}
+
+bool SidMixer::IsChannelMatrixMono() const
+{
+	if (_volumeFactor[0].load(std::memory_order_relaxed) !=
+		_volumeFactor[1].load(std::memory_order_relaxed))
+	{
+		return false;
+	}
+
+	for (unsigned int chip = 0; chip < _numChips; ++chip)
+	{
+		const float left = _channelMatrix[chip][0].load(std::memory_order_relaxed);
+		const float right = _channelMatrix[chip][1].load(std::memory_order_relaxed);
+		if (left != right)
+		{
+			return false;
+		}
+	}
+
+	return true;
 }

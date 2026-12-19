@@ -389,7 +389,7 @@ void MyApp::ToggleFilter(unsigned int sidNum, bool enable)
     _playback->ToggleFilter(sidNum, enable);
 }
 
-void MyApp::RefreshVirtualStereoState()
+void MyApp::RefreshVirtualStereoState(bool stopPreRenderIfChanged)
 {
     unsigned int offsetMs = 0;
     float sideVolumeFactor = 0;
@@ -405,7 +405,7 @@ void MyApp::RefreshVirtualStereoState()
         }
     }
 
-    _playback->SetVirtualStereo(offsetMs, sideVolumeFactor);
+    _playback->SetVirtualStereo(offsetMs, sideVolumeFactor, stopPreRenderIfChanged);
 }
 
 const PlaybackController& MyApp::GetPlaybackInfo() const
@@ -425,7 +425,7 @@ bool MyApp::ReapplyPlaybackSettings()
     const bool success = result != PlaybackController::SwitchAudioDeviceResult::Failure;
     if (success)
     {
-        RefreshVirtualStereoState();
+        RefreshVirtualStereoState(true);
     }
 
     return success;
@@ -501,7 +501,7 @@ void MyApp::FinalizePlaybackStarted()
     PopSilencer();
 
     // Apply the Multi-SID Virtual stereo exclusion option state.
-    RefreshVirtualStereoState();
+    RefreshVirtualStereoState(false);
 }
 
 void MyApp::PopSilencer()

@@ -168,7 +168,7 @@ public:
     bool TrySetPlaybackSpeed(double factor);
     double GetPlaybackSpeedFactor() const;
 
-    void SetVirtualStereo(unsigned int offsetMs, float sideVolumeFactor);
+    void SetVirtualStereo(unsigned int offsetMs, float sideVolumeFactor, bool stopPreRenderIfChanged = true);
 
     int GetCurrentSubsong() const;
     int GetDefaultSubsong();

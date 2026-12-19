@@ -82,7 +82,11 @@ void FramePlayer::UpdateUiState()
         case PlaybackController::State::Playing:
         {
             _ui->btnPlayPause->SetPause();
-            _ui->compositeSeekbar->ResetPlaybackPosition(GetEffectiveSongDuration(*_ui->treePlaylist->GetActiveSong()));
+
+            if (const PlaylistTreeModelNode* const activeSong = _ui->treePlaylist->GetActiveSong())
+            {
+                _ui->compositeSeekbar->ResetPlaybackPosition(GetEffectiveSongDuration(*activeSong));
+            }
             _ui->compositeSeekbar->UpdatePlaybackPosition(_app.GetPlaybackInfo().GetTime());
             _ui->compositeSeekbar->SetTaskbarProgressState(wxTASKBAR_BUTTON_NORMAL);
 

@@ -469,7 +469,7 @@ void FramePrefs::OnPropertyGridChanging(wxPropertyGridEvent& evt)
             evt.SetValidationFailureBehavior(wxPGVFBFlags::Beep | wxPGVFBFlags::MarkCell);
             wxMessageBox(Strings::Error::MSG_ERR_ROM_KERNAL, Strings::FramePlayer::WINDOW_TITLE, wxICON_ERROR);
         }
-        else if (SidDecoder _tempSidDecoder; _tempSidDecoder.TrySetRoms(pendingValue, L"", L"").IsValidated(RomUtil::RomType::Kernal))
+        else if (SidDecoder _tempSidDecoder(true); _tempSidDecoder.TrySetRoms(pendingValue, L"", L"").IsValidated(RomUtil::RomType::Kernal))
         {
             wxMessageBox(_tempSidDecoder.GetEngineInfo().kernalDesc(), Strings::Preferences::TITLE_ROM_INFO, wxICON_INFORMATION);
         }
@@ -484,7 +484,7 @@ void FramePrefs::OnPropertyGridChanging(wxPropertyGridEvent& evt)
             evt.SetValidationFailureBehavior(wxPGVFBFlags::Beep | wxPGVFBFlags::MarkCell);
             wxMessageBox(Strings::Error::MSG_ERR_ROM_BASIC, Strings::FramePlayer::WINDOW_TITLE, wxICON_ERROR);
         }
-        else if (SidDecoder _tempSidDecoder; _tempSidDecoder.TrySetRoms(L"", pendingValue, L"").IsValidated(RomUtil::RomType::Basic))
+        else if (SidDecoder _tempSidDecoder(true); _tempSidDecoder.TrySetRoms(L"", pendingValue, L"").IsValidated(RomUtil::RomType::Basic))
         {
             wxMessageBox(_tempSidDecoder.GetEngineInfo().basicDesc(), Strings::Preferences::TITLE_ROM_INFO);
         }
@@ -499,7 +499,7 @@ void FramePrefs::OnPropertyGridChanging(wxPropertyGridEvent& evt)
             evt.SetValidationFailureBehavior(wxPGVFBFlags::Beep | wxPGVFBFlags::MarkCell);
             wxMessageBox(Strings::Error::MSG_ERR_ROM_CHARGEN, Strings::FramePlayer::WINDOW_TITLE, wxICON_ERROR);
         }
-        else if (SidDecoder _tempSidDecoder; _tempSidDecoder.TrySetRoms(L"", L"", pendingValue).IsValidated(RomUtil::RomType::Chargen))
+        else if (SidDecoder _tempSidDecoder(true); _tempSidDecoder.TrySetRoms(L"", L"", pendingValue).IsValidated(RomUtil::RomType::Chargen))
         {
             wxMessageBox(_tempSidDecoder.GetEngineInfo().chargenDesc(), Strings::Preferences::TITLE_ROM_INFO);
         }

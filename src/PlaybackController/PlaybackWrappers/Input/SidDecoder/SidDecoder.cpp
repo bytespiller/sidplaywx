@@ -112,8 +112,9 @@ namespace
     constexpr unsigned int LIBSIDPLAYFP_SEEK_CYCLES = 20000; // Roughly 20ms. For seeking, greater value is marginally better for speed. This particular max value is hardcoded in the lib itself.
 }
 
-SidDecoder::SidDecoder() :
-    _rs(ReSIDfpBuilder(""))
+SidDecoder::SidDecoder(bool forceMonoMixing) :
+    _rs(ReSIDfpBuilder("")),
+    _forceMonoMixing(forceMonoMixing)
 {
 }
 
@@ -124,24 +125,9 @@ SidDecoder::~SidDecoder()
 
 bool SidDecoder::TryFillBuffer(void* buffer, unsigned long framesPerBuffer)
 {
-    if (!_mixer)
+    if (_mixer == nullptr)
     {
-
-        std::vector<SidTuneInfo::pan_t> pans;
-        const int chips = _tune->get().getInfo()->sidChips();
-
-        if (_tune->get().getInfo()->hasPanning())
-        {
-            pans.reserve(chips);
-
-            const SidTuneInfo* const tuneInfo = _tune->get().getInfo();
-            for (int i = 0; i < chips; ++i)
-            {
-                pans.emplace_back(tuneInfo->sidPanning(i));
-            }
-        }
-
-        _mixer = std::make_unique<SidMixer>(_sidEngine, _outChannels, pans);
+        _mixer = std::make_unique<SidMixer>(_sidEngine, _outChannels, DetermineSidPans());
     }
 
     _mixer->FillBuffer(buffer, framesPerBuffer);
@@ -473,6 +459,32 @@ void SidDecoder::ToggleFilter(unsigned int sidNum, bool enable)
     }
 }
 
+bool SidDecoder::ForceMonoMixing(bool force)
+{
+    if (_forceMonoMixing == force)
+    {
+        return false;
+    }
+
+    _forceMonoMixing = force;
+
+    if (!_mixer)
+    {
+        return false; // No active mixer was affected
+    }
+
+    const bool wasMono = _mixer->IsChannelMatrixMono();
+    _mixer->ApplyChannelMatrix(DetermineSidPans());
+    const bool isMono = _mixer->IsChannelMatrixMono();
+
+    return wasMono != isMono;
+}
+
+bool SidDecoder::IsForcingMonoMixing() const
+{
+    return _forceMonoMixing;
+}
+
 void SidDecoder::UnloadActiveTune()
 {
     if (_tune != nullptr)
@@ -493,4 +505,29 @@ void SidDecoder::ApplyCanonicalVoiceAndFilterStates()
         _sidEngine.mute(sid, 3, !_sidVoicesEnabledStatus.at(sid).at(3)); // Digi
         _sidEngine.filter(sid, _sidFiltersEnabledStatus.at(sid));
     }
+}
+
+std::vector<SidTuneInfo::pan_t> SidDecoder::DetermineSidPans() const
+{
+    const SidTuneInfo* const tuneInfo = _tune->get().getInfo();
+    const int chips = tuneInfo->sidChips();
+
+    if (_forceMonoMixing || _outChannels < 2)
+    {
+        return std::vector<SidTuneInfo::pan_t>(chips, SidTuneInfo::pan_t::PAN_CENTER);
+    }
+
+    if (tuneInfo->hasPanning()) // PSIDv5
+    {
+        std::vector<SidTuneInfo::pan_t> pans;
+        pans.reserve(chips);
+        for (int i = 0; i < chips; ++i)
+        {
+            pans.emplace_back(tuneInfo->sidPanning(i));
+        }
+        return pans;
+    }
+
+    // Empty vector: PSIDv4 default panning will be used
+    return {};
 }

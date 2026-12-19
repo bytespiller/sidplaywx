@@ -67,7 +67,7 @@ public:
     void ToggleFilter(unsigned int sidNum, bool enable);
 
     /// @brief The Virtual stereo state can be changed in the realtime during the playback, if pre-rendering is not used.
-    void RefreshVirtualStereoState();
+    void RefreshVirtualStereoState(bool stopPreRenderIfChanged);
 
     const PlaybackController& GetPlaybackInfo() const;
     bool ReapplyPlaybackSettings();

@@ -99,7 +99,7 @@ public:
     using SidFiltersEnabledStatus = std::vector<bool>;
 
 public:
-    SidDecoder();
+    explicit SidDecoder(bool forceMonoMixing);
     SidDecoder(SidDecoder&) = delete;
     ~SidDecoder();
 
@@ -153,6 +153,10 @@ public:
     void ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable);
     void ToggleFilter(unsigned int sidNum, bool enable);
 
+    /// @brief Returns true if calling this effected a change, false if no-op (e.g., want mono, already mono).
+    bool ForceMonoMixing(bool force = true);
+    bool IsForcingMonoMixing() const;
+
     void UnloadActiveTune();
 
 private:
@@ -161,10 +165,14 @@ private:
     // Applies the SidVoicesEnabledStatus and SidFiltersEnabledStatus to SIDs.
     void ApplyCanonicalVoiceAndFilterStates();
 
+    // Determines SID pans (OPL is taken into account downstream)
+    std::vector<SidTuneInfo::pan_t> DetermineSidPans() const;
+
 private:
     bool _useNtscForMus = false;
     bool _seeking = false;
     int _outChannels = 0;
+    bool _forceMonoMixing = false;
     std::unique_ptr<SidMixer> _mixer;
     SidConfig _sidConfigCache;
     std::unique_ptr<FilterConfig> _filterConfigCache;
