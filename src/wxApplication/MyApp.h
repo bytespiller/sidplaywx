@@ -84,8 +84,6 @@ public:
     // Informs user about a critical problem. Returns true if settings were optionally reset. It's up to caller to decide what to do next.
     bool ResetToDefaultsRecovery(const wxString& message);
 
-    bool ResetPlaybackController();
-
 protected:
     void Execute(Subscriber& subscriber, int param) override;
 
@@ -101,7 +99,6 @@ public:
     std::unique_ptr<Settings::AppSettings> currentSettings;
 
 private:
-    bool _previousTuneUsedOpl = false; // TEMP HACK
     bool _earlyExit = false;
     FramePlayer* _framePlayer = nullptr;
     std::unique_ptr<PlaybackController> _playback;
