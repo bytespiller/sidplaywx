@@ -87,6 +87,7 @@ void FramePlaybackMods::UpdateUiState()
 
     const bool changeable = !(_app.GetPlaybackInfo().GetState() != PlaybackController::State::Stopped && _app.currentSettings->GetOption(Settings::AppSettings::ID::PreRenderEnabled)->GetValueAsBool());
     _ui->labelPreRenderActive->Show(!changeable);
+    _ui->labelVoicesControlTip->Show(!_ui->labelPreRenderActive->IsShown());
 
     const PlaybackController& playback = _app.GetPlaybackInfo();
     const int sidChipsRequired = playback.GetCurrentTuneSidChipsRequired();

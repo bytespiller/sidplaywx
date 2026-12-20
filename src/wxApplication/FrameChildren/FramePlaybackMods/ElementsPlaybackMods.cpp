@@ -61,7 +61,7 @@ namespace FrameElements
 		_parentPanel(panel)
 	{
 	    wxBoxSizer* sizerParent = new wxBoxSizer(wxVERTICAL);
-	    wxStaticBoxSizer* sizerChannels = new wxStaticBoxSizer(wxHORIZONTAL, &_parentPanel, Strings::PlaybackMods::SID_VOICES_TITLE);
+	    wxStaticBoxSizer* sizerChannels = new wxStaticBoxSizer(wxVERTICAL, &_parentPanel, Strings::PlaybackMods::SID_VOICES_TITLE);
 	    sizerParent->Add(sizerChannels, 1, wxEXPAND, 0);
 
 		// Scrolled container inside the outer SID Voices static box
@@ -102,6 +102,11 @@ namespace FrameElements
 
 		_sidScrollPanel->SetSizer(sizerScrollChips);
 		_sidScrollPanel->SetScrollRate(_sidScrollPanel->GetCharWidth(), 0);
+
+		// Click-modifiers tip
+		labelVoicesControlTip = new wxStaticText(sizerChannels->GetStaticBox(), wxID_ANY, Strings::PlaybackMods::VOICES_CONTROLS_TIP, wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END);
+		labelVoicesControlTip->SetForegroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_GRAYTEXT));
+		sizerChannels->Add(labelVoicesControlTip);
 
 		// Pre-render active label
 		labelPreRenderActive = new wxStaticText(&_parentPanel, wxID_ANY, Strings::PlaybackMods::VOICES_UNAVAILABLE_PRERENDER, wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END);

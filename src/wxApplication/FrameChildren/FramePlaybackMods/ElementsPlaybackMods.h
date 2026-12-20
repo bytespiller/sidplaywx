@@ -86,6 +86,7 @@ namespace FrameElements
 
 	public:
 		std::array<SidChipToggles, 15> sidChips{};
+		wxStaticText* labelVoicesControlTip;
 		wxStaticText* labelPreRenderActive;
 	    wxSlider* sliderPlaybackSpeed;
 
