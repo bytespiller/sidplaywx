@@ -202,6 +202,8 @@ PlaybackController::PlaybackAttemptStatus PlaybackController::TryPlayFromBuffer(
     _activeTuneHolder = std::make_unique<TuneHolder>(filepathForUid, loadedBufferToAdopt);
     // Reminder: loadedBufferToAdopt var is now invalid
 
+    _sidDecoder->EnableAllVoicesAndFilters(); // Song changed, reset these things to enabled.
+
     const bool successInput = (_activeTuneHolder->bufferHolder->size[1] == 0)
         ? _sidDecoder->TryLoadSong(_activeTuneHolder->filepath.filename(), _activeTuneHolder->bufferHolder->buffer[0], _activeTuneHolder->bufferHolder->size[0], subsong)
         : _sidDecoder->TryLoadMusStrSong(filepathForUid.filename(), _activeTuneHolder->bufferHolder->buffer[0], _activeTuneHolder->bufferHolder->size[0], _activeTuneHolder->bufferHolder->buffer[1], _activeTuneHolder->bufferHolder->size[1]);

@@ -151,6 +151,8 @@ public:
     void ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable);
     void ToggleFilter(unsigned int sidNum, bool enable);
 
+    void EnableAllVoicesAndFilters();
+
     /// @brief Returns true if calling this effected a change, false if no-op (e.g., want mono, already mono).
     bool ForceMonoMixing(bool force = true);
     bool IsForcingMonoMixing() const;

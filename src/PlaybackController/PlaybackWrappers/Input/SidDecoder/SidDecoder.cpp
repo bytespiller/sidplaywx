@@ -163,13 +163,7 @@ bool SidDecoder::TryInitEmulation(const SidConfig& sidConfig, const FilterConfig
     _useNtscForMus = useNtscForMus;
     _outChannels = outChannels;
 
-    // Reset the voices enabled status (fourth "voice" is digi samples, added in libsidplayfp v2.10.0)
-    _sidVoicesEnabledStatus.assign(SidMixer::MAX_CHIPS, {true, true, true, true});
-
-    // Reset the filter enabled status
-    _sidFiltersEnabledStatus.assign(_sidVoicesEnabledStatus.size(), true);
-
-    ApplyCanonicalVoiceAndFilterStates();
+    EnableAllVoicesAndFilters();
 
     return true;
 }
@@ -268,6 +262,9 @@ bool SidDecoder::TrySetSubsong(unsigned int subsong)
         std::cerr << _sidEngine.error() << std::endl;
         return false;
     }
+
+    // Don't lose transient playback mods when just changing subsongs
+    ApplyCanonicalVoiceAndFilterStates();
 
     _mixer = nullptr;
 
@@ -456,6 +453,17 @@ void SidDecoder::ToggleFilter(unsigned int sidNum, bool enable)
     {
         _sidEngine.filter(sidNum, enable);
     }
+}
+
+void SidDecoder::EnableAllVoicesAndFilters()
+{
+    // Reset the voices enabled status (fourth "voice" is digi samples, added in libsidplayfp v2.10.0)
+    _sidVoicesEnabledStatus.assign(SidMixer::MAX_CHIPS, {true, true, true, true});
+
+    // Reset the filter enabled status
+    _sidFiltersEnabledStatus.assign(_sidVoicesEnabledStatus.size(), true);
+
+    ApplyCanonicalVoiceAndFilterStates();
 }
 
 bool SidDecoder::ForceMonoMixing(bool force)
