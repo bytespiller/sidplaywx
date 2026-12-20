@@ -22,6 +22,14 @@
 #include <wx/statline.h>
 #include <algorithm>
 
+enum
+{
+    ID_VOICE_SOLO = wxID_HIGHEST + 1,
+    ID_VOICE_SOLO_ALL_SIDS,
+    ID_VOICES_ENABLE_ALL,
+    ID_VOICES_DISABLE_ALL
+};
+
 namespace FrameElements // Static functions.
 {
 	static constexpr int BOX_BORDER_SIZE = 2;
@@ -200,33 +208,118 @@ namespace FrameElements
 	{
 		wxCheckBox* targetCheckBox = dynamic_cast<wxCheckBox*>(evt.GetEventObject());
 
-		wxMenu* menu = new wxMenu();
-		menu->SetRefData(targetCheckBox->GetRefData());
-
- 		menu->Append(wxID_ANY, wxString::Format("%s %s", Strings::PlaybackMods::VOICE_MENU_ITEM_SOLO, targetCheckBox->GetLabelText()));
-
-		menu->Bind(wxEVT_COMMAND_MENU_SELECTED, &OnVoiceCheckboxPopupMenuSoloClick, this);
-		targetCheckBox->PopupMenu(menu);
-	}
-
-	void ElementsPlaybackMods::OnVoiceCheckboxPopupMenuSoloClick(wxCommandEvent& evt)
-	{
-		const VoiceCheckBoxData* const activeData = dynamic_cast<VoiceCheckBoxData*>(evt.GetEventObject()->GetRefData());
+		VoiceCheckBoxData* const activeData = dynamic_cast<VoiceCheckBoxData*>(targetCheckBox->GetRefData());
 		assert(activeData != nullptr);
 
-		for (wxCheckBox* chkBox : GetVoiceCheckBoxes())
+		wxMenu menu;
+		menu.SetClientData(targetCheckBox);
+
+		if (targetCheckBox)
 		{
-			const VoiceCheckBoxData* const otherData = dynamic_cast<VoiceCheckBoxData*>(chkBox->GetRefData());
-			assert(otherData != nullptr);
+			const wxString label = targetCheckBox->GetLabelText();
+			menu.Append(ID_VOICE_SOLO, wxString::Format("%s %s (SID %i)", Strings::PlaybackMods::VOICE_MENU_ITEM_SOLO, label, activeData->sidNum + 1));
+			menu.Append(ID_VOICE_SOLO_ALL_SIDS, wxString::Format("%s %s (SID %i %s)", Strings::PlaybackMods::VOICE_MENU_ITEM_SOLO, label, activeData->sidNum + 1, Strings::PlaybackMods::ONLY_SUFFIX));
+			menu.AppendSeparator();
+		}
 
-			if (activeData->sidNum == otherData->sidNum)
+		menu.Append(ID_VOICES_ENABLE_ALL, Strings::PlaybackMods::VOICE_MENU_ITEM_ENABLE_ALL);
+		menu.Append(ID_VOICES_DISABLE_ALL, Strings::PlaybackMods::VOICE_MENU_ITEM_DISABLE_ALL);
+
+		#pragma region Disable inactionable actions
+
+		bool anyOtherInSidEnabled = false;
+		bool anyOtherGlobalEnabled = false;
+		bool anyUnchecked = false;
+		bool anyChecked = false;
+
+		for (wxCheckBox* voice : GetVoiceCheckBoxes())
+		{
+			const bool checked = voice->IsChecked() && voice->IsShownOnScreen();
+			anyUnchecked |= !checked;
+			anyChecked |= checked;
+
+			if (targetCheckBox && voice != targetCheckBox)
 			{
-				otherData->checkBoxObject.get().SetValue(activeData->voice == otherData->voice); // This won't trigger an event.
+				anyOtherGlobalEnabled |= checked;
+				const auto* otherData = dynamic_cast<VoiceCheckBoxData*>(voice->GetRefData());
+				if (activeData && otherData && activeData->sidNum == otherData->sidNum)
+				{
+					anyOtherInSidEnabled |= checked;
+				}
+			}
+		}
 
-				wxCommandEvent evtNew(wxEVT_CHECKBOX, evt.GetId());
-				evtNew.SetEventObject(chkBox);
-				evtNew.SetInt(chkBox->IsChecked()); // evt.IsChecked() uses the same int.
-				chkBox->GetEventHandler()->AddPendingEvent(evtNew);
+		if (targetCheckBox)
+		{
+			const bool targetUnchecked = !targetCheckBox->IsChecked();
+			menu.Enable(ID_VOICE_SOLO, targetUnchecked || anyOtherInSidEnabled);
+			menu.Enable(ID_VOICE_SOLO_ALL_SIDS, targetUnchecked || anyOtherGlobalEnabled);
+		}
+
+		menu.Enable(ID_VOICES_ENABLE_ALL, anyUnchecked);
+		menu.Enable(ID_VOICES_DISABLE_ALL, anyChecked);
+
+		#pragma endregion
+
+		menu.Bind(wxEVT_MENU, &ElementsPlaybackMods::OnVoicePopupMenuClick, this);
+		targetCheckBox->PopupMenu(&menu); // Safe even when targetCheckBox is nullptr!
+	}
+
+	void ElementsPlaybackMods::OnVoicePopupMenuClick(wxCommandEvent& evt)
+	{
+		wxMenu* const menu = dynamic_cast<wxMenu*>(evt.GetEventObject());
+		wxCheckBox* const targetCheckBox = menu ? static_cast<wxCheckBox*>(menu->GetClientData()) : nullptr;
+
+		const VoiceCheckBoxData* activeData = nullptr;
+		if (evt.GetId() == ID_VOICE_SOLO || evt.GetId() == ID_VOICE_SOLO_ALL_SIDS)
+		{
+			if (!targetCheckBox)
+			{
+				return;
+			}
+			activeData = dynamic_cast<VoiceCheckBoxData*>(targetCheckBox->GetRefData());
+			assert(activeData != nullptr);
+		}
+
+		for (wxCheckBox* voice : GetVoiceCheckBoxes())
+		{
+			bool newState = voice->IsChecked();
+
+			switch (evt.GetId())
+			{
+				case ID_VOICE_SOLO:
+				{
+					const VoiceCheckBoxData* const otherData = dynamic_cast<VoiceCheckBoxData*>(voice->GetRefData());
+					assert(otherData != nullptr);
+					if (activeData->sidNum != otherData->sidNum)
+					{
+						continue; // Leave other SIDs untouched
+					}
+					newState = (voice == targetCheckBox);
+					break;
+				}
+				case ID_VOICE_SOLO_ALL_SIDS:
+					newState = (voice == targetCheckBox);
+					break;
+
+				case ID_VOICES_ENABLE_ALL:
+					newState = true;
+					break;
+
+				case ID_VOICES_DISABLE_ALL:
+					newState = false;
+					break;
+
+				default:
+					return;
+			}
+
+			if (voice->IsChecked() != newState)
+			{
+				wxCommandEvent evtNew(wxEVT_CHECKBOX, voice->GetId());
+				evtNew.SetEventObject(voice);
+				evtNew.SetInt(newState ? 1 : 0);
+				voice->GetEventHandler()->AddPendingEvent(evtNew);
 			}
 		}
 	}

@@ -168,10 +168,14 @@ namespace Strings
 		inline constexpr const char* const SID_VOICE("Voice");
 		inline constexpr const char* const SID_DIGI("Digi samples");
 		inline constexpr const char* const SID_FILTER("Filter operation");
-		inline constexpr const char* const VOICE_ACTIVE("Active");
-		inline constexpr const char* const VOICE_MENU_ITEM_SOLO("Solo");
 
-		inline constexpr const char* const VOICES_CONTROLS_TIP("Voices Ctrl+Click: Solo in SID, Ctrl+Shift+Click: Solo across all SIDs");
+
+		inline constexpr const char* const VOICE_MENU_ITEM_ENABLE_ALL("Enable all SID voices");
+		inline constexpr const char* const VOICE_MENU_ITEM_DISABLE_ALL("Disable all SID voices");
+		inline constexpr const char* const VOICE_MENU_ITEM_SOLO("Solo");
+		inline constexpr const char* const ONLY_SUFFIX("only");
+
+		inline constexpr const char* const VOICES_CONTROLS_TIP("Voices Ctrl+Click: Solo toggle, Ctrl+Shift+Click: Solo across all SIDs");
 		inline constexpr const char* const VOICES_UNAVAILABLE_PRERENDER("Voices state frozen during playback in Instant seeking mode");
 
 		inline constexpr const char* const SPEED_SLIDER("Playback Speed (%)");

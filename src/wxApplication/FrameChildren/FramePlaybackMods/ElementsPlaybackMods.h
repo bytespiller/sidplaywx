@@ -79,7 +79,7 @@ namespace FrameElements
 
 	private: // Event handlers
 		void OnVoiceCheckboxContextMenuOpen(wxContextMenuEvent& evt);
-		void OnVoiceCheckboxPopupMenuSoloClick(wxCommandEvent& evt);
+		void OnVoicePopupMenuClick(wxCommandEvent& evt);
 
 		void OnSliderPlaybackSpeedContextMenuOpen(wxContextMenuEvent& evt);
 		void OnSliderPlaybackSpeedResetClick(wxCommandEvent& evt);
