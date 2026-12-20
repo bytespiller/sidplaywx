@@ -119,7 +119,7 @@ void FramePlaybackMods::UpdateUiState()
     }
 
     // Other
-    _ui->SetActiveSidsIndicator(sidChipsRequired);
+    _ui->RefreshVisibleSids(sidChipsRequired);
     _ui->sliderPlaybackSpeed->SetValue(playback.GetPlaybackSpeedFactor() * 100);
 }
 
