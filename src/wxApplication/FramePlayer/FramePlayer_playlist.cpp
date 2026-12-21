@@ -231,7 +231,13 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
 
                 #pragma endregion
 
-                mainSongNodeNew = &_ui->treePlaylist->AddMainSong(Helpers::Wx::StringFromWin1252(songTitle.ToStdString()), filepath, defaultSubsong, hvscInfoMain.duration, hvscInfoMain.hvscPath, hvscInfoMain.md5, author, copyright, nodeRom, playable, musCompanionStrFilePath);
+                uint_least32_t duration = hvscInfoMain.duration;
+                if (const uint_least32_t embeddedDuration = inspectTune->getInfo()->songLength(1))
+                {
+                    duration = embeddedDuration;
+                }
+
+                mainSongNodeNew = &_ui->treePlaylist->AddMainSong(Helpers::Wx::StringFromWin1252(songTitle.ToStdString()), filepath, defaultSubsong, duration, hvscInfoMain.hvscPath, hvscInfoMain.md5, author, copyright, nodeRom, playable, musCompanionStrFilePath);
             }
 
             if (playable)
@@ -248,7 +254,17 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
                 // Determine durations
                 for (int i = 1; i <= totalSubsongs; ++i)
                 {
-                    subsongDurations.emplace_back(TryGetHvscInfo(hvscInfoMain.md5, i).duration);
+                    uint_least32_t duration = 0;
+                    if (const uint_least32_t embeddedDuration = inspectTune->getInfo()->songLength(i))
+                    {
+                        duration = embeddedDuration;
+                    }
+                    else
+                    {
+                        duration = TryGetHvscInfo(hvscInfoMain.md5, i).duration; // More expensive so we else it.
+                    }
+
+                    subsongDurations.emplace_back(duration);
                 }
 
                 // Determine subsong titles (from STIL where possible)
