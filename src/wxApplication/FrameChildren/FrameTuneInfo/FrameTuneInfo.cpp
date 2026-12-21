@@ -172,7 +172,7 @@ void FrameTuneInfo::UpdateInfo(const PlaylistTreeModelNode* const node)
 			const wxString sidForced(SidModelToString(_playbackInfo.GetCurrentlyEffectiveSidModel(i)));
 			const wxString displayedSidModel((sidCanonical == sidForced) ? sidCanonical : wxString::Format("%s [%s]", sidCanonical, sidForced));
 
-			SetPropertyValue(name, wxString::Format("%s @ %s", displayedSidModel, addr).ToStdString());
+			SetPropertyValue(name, wxString::Format("%s: %s", displayedSidModel, addr).ToStdString());
 		}
 		_ui->propertyGrid->GetProperty(name)->Hide(i >= sidInfo.sidChips());
 	}

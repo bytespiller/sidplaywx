@@ -226,7 +226,7 @@ namespace Strings
 		inline constexpr const char* const TUNE_SUBSONG("Song (default)");
 		inline constexpr const char* const TUNE_MODEL_SID("SID model");
 
-		inline constexpr const char* const TUNE_SID_INFO_ID("SID %i");
+		inline constexpr const char* const TUNE_SID_INFO_ID("SID %i address");
 
 		inline constexpr const char* const TUNE_MODEL_C64("Clock speed");
 		inline constexpr const char* const TUNE_TYPE("Type");
