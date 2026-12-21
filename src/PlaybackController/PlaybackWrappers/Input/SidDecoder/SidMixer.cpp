@@ -42,7 +42,7 @@ SidMixer::SidMixer(sidplayfp& sidEngine, unsigned int outChannels, const std::ve
 void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
 {
 	// Ensure concurrency safety (due to ApplyChannelMatrix())
-	float localMatrix[MAX_CHIPS][2];
+	float localMatrix[SidConst::MAX_CHIPS][2];
 	for (unsigned int c = 0; c < _numChips; ++c) {
 		localMatrix[c][0] = _channelMatrix[c][0].load(std::memory_order_relaxed);
 		localMatrix[c][1] = _channelMatrix[c][1].load(std::memory_order_relaxed);
@@ -101,7 +101,7 @@ void SidMixer::ApplyChannelMatrix(std::vector<SidTuneInfo::pan_t> pans)
 
 	if (pans.empty())
 	{
-		for (size_t i = 0; i < MAX_CHIPS; ++i)
+		for (size_t i = 0; i < SidConst::MAX_CHIPS; ++i)
 		{
 			setPan(i, 1.0f, 1.0f);
 		}
@@ -128,7 +128,7 @@ void SidMixer::ApplyChannelMatrix(std::vector<SidTuneInfo::pan_t> pans)
 			pans.emplace_back(SidTuneInfo::pan_t::PAN_CENTER);
 		}
 
-		if (pans.size() > MAX_CHIPS)
+		if (pans.size() > SidConst::MAX_CHIPS)
 		{
 			__builtin_trap();
 			throw("Too much pans!");

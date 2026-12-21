@@ -18,6 +18,7 @@
 
 #include "SidDecoder.h"
 
+#include "SidConst.h"
 #include <algorithm>
 #include <cmath>
 #include <fstream>
@@ -458,7 +459,7 @@ void SidDecoder::ToggleFilter(unsigned int sidNum, bool enable)
 void SidDecoder::EnableAllVoicesAndFilters()
 {
     // Reset the voices enabled status (fourth "voice" is digi samples, added in libsidplayfp v2.10.0)
-    _sidVoicesEnabledStatus.assign(SidMixer::MAX_CHIPS, {true, true, true, true});
+    _sidVoicesEnabledStatus.assign(SidConst::MAX_CHIPS, {true, true, true, true});
 
     // Reset the filter enabled status
     _sidFiltersEnabledStatus.assign(_sidVoicesEnabledStatus.size(), true);

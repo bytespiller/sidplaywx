@@ -188,7 +188,7 @@ public:
     bool IsFmOplInstalled() const;
     bool IsValidSongLoaded() const;
 
-    SidConfig::sid_model_t GetCurrentlyEffectiveSidModel() const;
+    SidConfig::sid_model_t GetCurrentlyEffectiveSidModel(unsigned int sid = 0) const;
 
     TuneUtil::RomRequirement GetCurrentSongRomRequirement() const;
     bool IsRomLoaded(TuneUtil::RomRequirement requirement) const;

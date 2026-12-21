@@ -18,6 +18,7 @@
 
 #include "ElementsTuneInfo.h"
 #include "../../Config/UIStrings.h"
+#include "../../../PlaybackController/PlaybackWrappers/Input/SidDecoder/SidMixer.h"
 #include <wx/statline.h>
 
 namespace FrameElements
@@ -84,9 +85,12 @@ namespace FrameElements
 				AddProperty(page, Strings::TuneInfo::TUNE_SUBSONG);
 
 				AddProperty(page, Strings::TuneInfo::TUNE_MODEL_SID);
-				AddProperty(page, Strings::TuneInfo::TUNE_ADDR_SID1);
-				AddProperty(page, Strings::TuneInfo::TUNE_ADDR_SID2);
-				AddProperty(page, Strings::TuneInfo::TUNE_ADDR_SID3);
+
+				for (int i = 0; i < SidConst::MAX_CHIPS; ++i)
+				{
+					const wxString name(wxString::Format(Strings::TuneInfo::TUNE_SID_INFO_ID, i + 1));
+					AddProperty(page, name);
+				}
 
 				AddProperty(page, Strings::TuneInfo::TUNE_MODEL_C64);
 				AddProperty(page, Strings::TuneInfo::TUNE_TYPE);

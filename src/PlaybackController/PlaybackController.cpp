@@ -493,7 +493,7 @@ std::string PlaybackController::GetCurrentTuneSpeedDescription() const
     return _sidDecoder->GetEngineInfo().speedString();
 }
 
-SidConfig::sid_model_t PlaybackController::GetCurrentlyEffectiveSidModel() const
+SidConfig::sid_model_t PlaybackController::GetCurrentlyEffectiveSidModel(unsigned int sid) const
 {
     const SidConfig& cSidConfig = _sidDecoder->GetSidConfig();
     SidConfig::sid_model_t effectiveSidChipModel = cSidConfig.defaultSidModel;
@@ -501,7 +501,7 @@ SidConfig::sid_model_t PlaybackController::GetCurrentlyEffectiveSidModel() const
     if (IsValidSongLoaded() && !cSidConfig.forceSidModel)
     {
         const SidTuneInfo& tuneInfo = _sidDecoder->GetCurrentSongInfo();
-        switch (tuneInfo.sidModel(0))
+        switch (tuneInfo.sidModel(sid))
         {
             case SidTuneInfo::model_t::SIDMODEL_6581:
                 effectiveSidChipModel = SidConfig::sid_model_t::MOS6581;

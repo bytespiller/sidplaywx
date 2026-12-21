@@ -18,6 +18,8 @@
 
 #pragma once
 
+#include "SidConst.h"
+
 #include <sidplayfp/SidTuneInfo.h>
 
 #include <array>
@@ -29,7 +31,6 @@ class sidplayfp;
 class SidMixer
 {
 public:
-	static constexpr int MAX_CHIPS = 15 + 1; // Max chips supported by the libsidplayfp 3.2.0 (it's likely 15 + OPL but may be 15 total, not sure atm)
 	static constexpr unsigned int LIBSIDPLAYFP_PLAY_CYCLES = 3000; // Roughly 3ms buffer granularity.
 
 public:
@@ -49,12 +50,12 @@ private:
 
 	const unsigned int _numChips = 0;
 	const unsigned int _outChannels = 0;
-	short* _chipsBuffers[MAX_CHIPS]{};
+	short* _chipsBuffers[SidConst::MAX_CHIPS]{};
 
 	int _samplesPos = 0;
 	int _samplesLen = 0;
 
 	// Per-chip stereo panning weights: [chip][channel]
-	std::array<std::array<std::atomic<float>, 2>, MAX_CHIPS> _channelMatrix{};
+	std::array<std::array<std::atomic<float>, 2>, SidConst::MAX_CHIPS> _channelMatrix{};
 	std::array<std::atomic<float>, 2> _volumeFactor{};
 };
