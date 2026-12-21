@@ -522,12 +522,33 @@ SidConfig::sid_model_t PlaybackController::GetCurrentlyEffectiveSidModel(unsigne
     return effectiveSidChipModel;
 }
 
-std::string PlaybackController::GetCurrentTuneSidDescription(bool includeEffective) const
+std::string PlaybackController::GetCurrentTuneChipsDescription(bool includeEffective) const
 {
     const SidTuneInfo& tuneInfo = _sidDecoder->GetCurrentSongInfo();
     std::string retString;
 
-    { // Indicate SID model used by the tune (single or multiple)
+    // Indicate OPL
+    if (tuneInfo.fmOpl())
+    {
+        switch (_sidDecoder->GetSidConfig().oplModel)
+        {
+            case SidConfig::opl_model_t::YM3526:
+                retString = "YM3526 (OPL)";
+                break;
+            case SidConfig::opl_model_t::YM3812:
+                retString = "YM3812 (OPL2)";
+                break;
+            default:
+                __builtin_trap(); // New one appeared, should update this switch case...
+                retString = "OPL";
+                break;
+        }
+
+        retString += " + ";
+    }
+
+    // Indicate SID model used by the tune (single or multiple)
+    {
         const int sidsNeeded = tuneInfo.sidChips();
 
         std::set<std::string> uniqueSidNames;

@@ -84,7 +84,7 @@ namespace FrameElements
 				AddProperty(page, Strings::TuneInfo::TUNE_SIZE);
 				AddProperty(page, Strings::TuneInfo::TUNE_SUBSONG);
 
-				AddProperty(page, Strings::TuneInfo::TUNE_MODEL_SID);
+				AddProperty(page, Strings::TuneInfo::TUNE_MODEL_CHIPS);
 
 				for (int i = 0; i < SidConst::MAX_CHIPS; ++i)
 				{

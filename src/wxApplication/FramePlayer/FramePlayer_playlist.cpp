@@ -165,8 +165,10 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
                     songTitle = wxFileNameFromPath(filepath);
                 }
 
+                wxString songTitleAddendum = (inspectTune->getInfo()->fmOpl()) ? " [OPL]" : wxGetEmptyString();
                 const int sidsNeeded = inspectTune->getInfo()->sidChips();
-                const wxString& songTitleAddendum = (sidsNeeded > 1) ? wxString::Format(" [%iSID]", sidsNeeded) : wxGetEmptyString();
+                songTitleAddendum += (sidsNeeded > 1) ? wxString::Format(" [%iSID]", sidsNeeded) : wxGetEmptyString();
+
                 songTitle.Append(songTitleAddendum);
             }
 

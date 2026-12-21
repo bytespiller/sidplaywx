@@ -179,7 +179,7 @@ public:
     std::string GetCurrentTuneMusComments() const;
 
     std::string GetCurrentTuneSpeedDescription() const;
-    std::string GetCurrentTuneSidDescription(bool includeEffective = true) const;
+    std::string GetCurrentTuneChipsDescription(bool includeEffective = true) const;
     std::string GetCurrentTuneTypeDescription() const;
     std::filesystem::path GetCurrentTuneFilePath() const;
     const SidTuneInfo& GetCurrentTuneSidInfo() const;

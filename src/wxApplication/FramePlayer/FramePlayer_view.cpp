@@ -48,7 +48,7 @@ void FramePlayer::UpdateUiState()
         _ui->btnPrevTrack->Enable(node != nullptr && _ui->treePlaylist->GetPrevSong(*node) != nullptr);
 
         // Other things to refresh regardless of the playback state
-        SetStatusText(wxString::Format("%s / %s", playback.GetCurrentTuneSpeedDescription(), playback.GetCurrentTuneSidDescription()), 1); // TODO
+        SetStatusText(wxString::Format("%s / %s", playback.GetCurrentTuneSpeedDescription(), playback.GetCurrentTuneChipsDescription()), 1); // TODO
     }
 
     const PlaybackController::State playbackState = playback.GetState();
