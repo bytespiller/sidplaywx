@@ -237,7 +237,7 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
                     duration = embeddedDuration;
                 }
 
-                mainSongNodeNew = &_ui->treePlaylist->AddMainSong(Helpers::Wx::StringFromWin1252(songTitle.ToStdString()), filepath, defaultSubsong, duration, hvscInfoMain.hvscPath, hvscInfoMain.md5, author, copyright, nodeRom, playable, musCompanionStrFilePath);
+                mainSongNodeNew = &_ui->treePlaylist->AddMainSong(Helpers::Wx::StringFromWin1252(songTitle.ToStdString()), filepath, defaultSubsong, duration, hvscInfoMain.hvscPath, hvscInfoMain.md5, inspectTune->getInfo()->fmOpl(), author, copyright, nodeRom, playable, musCompanionStrFilePath);
             }
 
             if (playable)
@@ -328,7 +328,14 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
                 const PlaylistTreeModelNode* subsongItemData = _ui->treePlaylist->GetEffectiveInitialSubsong(*mainSongNodeNew);
                 if (subsongItemData != nullptr) // Can be nullptr if the main song is not playable (e.g., missing ROM).
                 {
-                    shouldAutoPlay = subsongItemData->GetTag() != PlaylistTreeModelNode::ItemTag::Normal || !TryPlayPlaylistItem(*mainSongNodeNew);
+                    if (subsongItemData->oplProblematic)
+                    {
+                        shouldAutoPlay = false;
+                    }
+                    else
+                    {
+                        shouldAutoPlay = subsongItemData->GetTag() != PlaylistTreeModelNode::ItemTag::Normal || !TryPlayPlaylistItem(*mainSongNodeNew);
+                    }
                 }
             }
         }

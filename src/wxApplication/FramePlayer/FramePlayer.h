@@ -245,6 +245,7 @@ private:
 private:
     bool _initialized = false;
     bool _exitingApplication = false;
+    bool _problematicOplTainted = false; // TODO: remove me
 
     MyApp& _app;
     wxPanel* _panel;

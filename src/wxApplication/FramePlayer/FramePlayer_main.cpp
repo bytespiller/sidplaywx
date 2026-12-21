@@ -477,8 +477,17 @@ void FramePlayer::DeferredInit()
                 // Pre-select the song
                 if (targetItemNode != nullptr)
                 {
-                    TryPlayPlaylistItem(*targetItemNode);
-                    OnButtonStop();
+                    if (targetItemNode->oplProblematic)
+                    {
+                        // Just passively select to not lose the playlist position
+                        _ui->treePlaylist->EnsureVisible(*targetItemNode);
+                        _ui->treePlaylist->Select(*targetItemNode);
+                    }
+                    else
+                    {
+                        TryPlayPlaylistItem(*targetItemNode);
+                        OnButtonStop();
+                    }
                 }
             }
         }

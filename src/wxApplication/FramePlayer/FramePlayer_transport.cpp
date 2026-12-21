@@ -28,6 +28,47 @@ bool FramePlayer::TryPlayPlaylistItem(const PlaylistTreeModelNode& activatedNode
         return false;
     }
 
+    if (!_problematicOplTainted && activatedNode.oplProblematic)
+    {
+        wxMessageDialog dlg
+        (
+            this,
+            "Switch to OPL stability mode?",
+            activatedNode.title + ".sid",
+            wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION
+        );
+
+        dlg.SetExtendedMessage
+        (
+            "This tune uses a Yamaha FM OPL chip (SFX Sound Expander / FM YAM) in the $DF00-$DFFF range, which requires stability mode in this version of sidplaywx.\n\n"
+            "Until you restart the app:\n"
+            "- Only OPL tunes can be played.\n"
+            "- Realtime seeking is disabled (instant seek only)."
+        );
+
+        dlg.SetYesNoLabels("Switch to OPL", "Cancel");
+
+        if (dlg.ShowModal() == wxID_NO)
+        {
+            return false;
+        }
+
+        _problematicOplTainted = true;
+    }
+
+    if (_problematicOplTainted && !activatedNode.oplProblematic)
+    {
+        wxMessageBox
+        (
+            "Cannot play non-OPL tune while OPL stability mode is active.\n\n"
+            "Restart the app to restore normal behavior.",
+            activatedNode.title + ".sid",
+            wxOK | wxICON_EXCLAMATION
+        );
+
+        return false;
+    }
+
     int subsong = activatedNode.defaultSubsong;
 
     const PlaylistTreeModelNode* nodeToPlay = &activatedNode;

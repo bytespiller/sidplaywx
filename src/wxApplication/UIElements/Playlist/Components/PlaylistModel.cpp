@@ -24,7 +24,7 @@
 // PlaylistTreeModelNode
 // ----------------------------------------------------------------------------
 
-PlaylistTreeModelNode::PlaylistTreeModelNode(unsigned int uid, PlaylistTreeModelNode* parent, const wxString& title, const wxString& filepath, int defaultSubsong, uint_least32_t duration, const wxString& hvscPath, const char* md5, const wxString& author, const wxString& copyright, RomRequirement romRequirement, bool playable, const wxString& musCompanionStrFilePath) :
+PlaylistTreeModelNode::PlaylistTreeModelNode(unsigned int uid, PlaylistTreeModelNode* parent, const wxString& title, const wxString& filepath, int defaultSubsong, uint_least32_t duration, const wxString& hvscPath, const char* md5, bool oplProblematic, const wxString& author, const wxString& copyright, RomRequirement romRequirement, bool playable, const wxString& musCompanionStrFilePath) :
 	uid(uid),
 	_parent(parent),
 	title(title),
@@ -33,6 +33,7 @@ PlaylistTreeModelNode::PlaylistTreeModelNode(unsigned int uid, PlaylistTreeModel
 	duration(duration),
 	hvscPath(hvscPath),
 	md5(md5),
+	oplProblematic(oplProblematic),
 	author(author),
 	copyright(copyright),
 	type((parent == nullptr) ? ItemType::Song : ItemType::Subsong),
