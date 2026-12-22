@@ -58,6 +58,8 @@ bool FramePlayer::TryPlayPlaylistItem(const PlaylistTreeModelNode& activatedNode
 
         _problematicOplTainted = true;
 
+        SetTitle(GetTitle() + " [OPL-only mode]");
+
         // Auto-enable pre-render mode (since the realtime is not supported for OPL in stability mode)
         if (!_app.currentSettings->GetOption(Settings::AppSettings::ID::PreRenderEnabled)->GetValueAsBool())
         {
