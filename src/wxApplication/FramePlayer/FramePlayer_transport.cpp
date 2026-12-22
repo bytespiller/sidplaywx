@@ -143,6 +143,11 @@ bool FramePlayer::TryPlayNextValidSong()
     const PlaylistTreeModelNode* const node = _ui->treePlaylist->GetNextSong();
     if (node != nullptr)
     {
+        if (!_problematicOplTainted && node->oplProblematic)
+        {
+            return false;
+        }
+
         return TryPlayPlaylistItem(*node);
     }
 
