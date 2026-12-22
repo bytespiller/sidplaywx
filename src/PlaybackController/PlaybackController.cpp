@@ -562,7 +562,7 @@ std::string PlaybackController::GetCurrentTuneChipsDescription(bool includeEffec
 
         if (multipleOfTheSame)
         {
-            retString = prefix + *uniqueSidNames.cbegin();
+            retString += prefix + *uniqueSidNames.cbegin();
         }
         else
         {
