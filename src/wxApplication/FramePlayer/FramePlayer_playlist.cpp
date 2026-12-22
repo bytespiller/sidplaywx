@@ -106,6 +106,7 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
         Update();
     }
 
+    const bool skipProblematicOpl = _app.currentSettings->GetOption(Settings::AppSettings::ID::SkipProblematicOplTunes)->GetValueAsBool();
     const bool enabledShortSongSkip = _app.currentSettings->GetOption(Settings::AppSettings::ID::SkipShorter)->GetValueAsInt() > 0;
     bool shouldAutoPlay = (autoPlayFirstImmediately) ? _app.currentSettings->GetOption(Settings::AppSettings::ID::AutoPlay)->GetValueAsBool() : false;
 
@@ -152,7 +153,7 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
                     : Helpers::Wx::Files::GetFileContentFromDisk(filepath);
 
             inspectTune = (infoTuneBufferHolder != nullptr) ? std::make_unique<SidTune>(infoTuneBufferHolder->buffer[0], infoTuneBufferHolder->size[0]) : nullptr;
-            tuneIsValid = inspectTune != nullptr && inspectTune->getStatus();
+            tuneIsValid = inspectTune != nullptr && inspectTune->getStatus() && !(skipProblematicOpl && inspectTune->getInfo()->fmOpl());
         }
 
         if (tuneIsValid)

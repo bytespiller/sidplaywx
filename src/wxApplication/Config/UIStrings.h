@@ -311,6 +311,9 @@ namespace Strings
 		inline constexpr const char* const ITEM_DRAGDROP_MODE_ENQUEUE("Always enqueue");
 		inline constexpr const char* const ITEM_DRAGDROP_MODE_DISABLED("Disabled");
 
+		inline constexpr const char* const OPT_SKIP_PROBLEMATIC_OPL_TUNES("Disable OPL tunes support");
+		inline constexpr const char* const DESC_SKIP_PROBLEMATIC_OPL_TUNES("Allows you to avoid OPL tunes if you don't care about them.\nThis is a temporary measure until the OPL problems are fixed.");
+
 		// Visual
 		inline constexpr const char* const CATEGORY_VISUAL_BEHAVIOR("Visual");
 

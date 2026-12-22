@@ -86,6 +86,9 @@ public:
     bool TryRegisterMediaKeys(PassKey<FramePrefs>);
     void UnregisterMediaKeys(PassKey<FramePrefs>);
 
+    /// @brief Returns false if change requires app restart.
+    bool TryPurgeProblematicOplFromPlaylist(PassKey<FramePrefs>);
+
     void TriggerPlayButton(PassKey<FrameEmuPresets>);
 
 private:
