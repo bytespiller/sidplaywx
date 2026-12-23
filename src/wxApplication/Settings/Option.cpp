@@ -28,7 +28,7 @@ namespace Settings
 		UpdateValue(value);
 	}
 
-	void Option::UpdateValue(const Var& newValue)
+	void Option::UpdateValue(const Var& newValue, bool asDefaultValue)
 	{
 		const bool initialized = HasValue();
 		const Settings::Option::TypeSerialized& canonicalType = (initialized) ? GetValueType() : static_cast<TypeSerialized>(newValue.index());
@@ -53,12 +53,14 @@ namespace Settings
 		{
 			_valueIsDefault = false;
 		}
+
+		_valueIsDefault = _valueIsDefault || asDefaultValue;
 	}
 
-	void Option::UpdateValue(const Option& other)
+	void Option::UpdateValue(const Option& other, bool asDefaultValue)
 	{
 		assert(other.name == name);
-		UpdateValue(other._value);
+		UpdateValue(other._value, asDefaultValue);
 	}
 
 	bool Option::HasValue() const

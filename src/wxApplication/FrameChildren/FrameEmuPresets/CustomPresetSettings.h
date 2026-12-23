@@ -59,13 +59,13 @@ namespace Settings
 			// DefaultC64Model
 			if (auto it = std::find_if(defaults.begin(), defaults.end(), [](const Settings::Option& opt) { return opt.name == AppSettings::ID::DefaultC64Model; }); it != defaults.end())
 			{
-				it->UpdateValue(static_cast<int>(CustomPreset_DefaultC64Model::Force_PAL));
+				it->UpdateValue(static_cast<int>(CustomPreset_DefaultC64Model::Force_PAL), true);
 			}
 
 			// Force_MOS6581
 			if (auto it = std::find_if(defaults.begin(), defaults.end(), [](const Settings::Option& opt) { return opt.name == AppSettings::ID::DefaultSidModel; }); it != defaults.end())
 			{
-				it->UpdateValue(static_cast<int>(CustomPreset_DefaultSidModel::Force_MOS6581));
+				it->UpdateValue(static_cast<int>(CustomPreset_DefaultSidModel::Force_MOS6581), true);
 			}
 
 			#pragma endregion
