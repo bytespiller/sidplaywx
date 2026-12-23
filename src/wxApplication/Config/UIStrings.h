@@ -379,7 +379,7 @@ namespace Strings
 		inline constexpr const char* const DESC_NTSC_C64_MODEL_MUS("Old MUS-format tunes were predominately created on NTSC C64 models and thus sound too slow on PAL models.\n\nNote: ongoing playback will stop when changing this setting.");
 
 		inline constexpr const char* const OPT_NOISE_LEVEL("Noise level");
-		inline constexpr const char* const DESC_NOISE_LEVEL("Background noise level (covers up the quantization noise, and makes the sound a bit more dirty and realistic).\n\nLevel: from 0 (no noise) to 8 (max noise). Default: 5.\nIf noise is disabled there will be audible quantization noise!\n\nNote: ongoing playback will stop when changing this setting.");
+		inline constexpr const char* const DESC_NOISE_LEVEL("Background noise level (covers up the quantization noise, and makes the sound a bit more dirty and realistic).\n\nLevel: from 1 (min noise) to 8 (max noise). Default: 5.\n\nNote: ongoing playback will stop when changing this setting.");
 
 		inline constexpr const char* const OPT_COMBINED_WAVEFORMS_STRENGTH("Combined waveforms strength");
 		inline constexpr const char* const DESC_COMBINED_WAVEFORMS_STRENGTH("Affects how harsh the SID chip sounds. Individual SID chips had different characteristics and there is no canonically \"correct\" setting.\n- Average: average waves (default)\n- Weak: thin waves\n- Strong: wide waves\n\nNote: ongoing playback will stop when changing this setting.");

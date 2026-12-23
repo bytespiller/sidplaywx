@@ -173,7 +173,7 @@ namespace Settings
 		static constexpr char PREFERRED_DEFAULT_AUDIO_DEVICE_NAME[] = "";
 #endif
 
-		static constexpr int NOISE_LEVEL_MIN = 0;
+		static constexpr int NOISE_LEVEL_MIN = 1; // TODO: allow setting to 0 when libresidfp 1.3.1 is properly released (and also update the DESC_NOISE_LEVEL text)
 		static constexpr int NOISE_LEVEL_MAX = 8;
 
 		/// @brief Same as GetDefaultSettings()
