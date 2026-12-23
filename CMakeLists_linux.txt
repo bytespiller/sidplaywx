@@ -38,13 +38,17 @@ target_link_libraries(${PROJECT_NAME}
     SDBusCpp::sdbus-c++
 
     wxWidgets_propgrid wxWidgets_adv # prefs window (must be included before others)
-    wxWidgets_core wxWidgets_base
-    #wxWidgets_png wxWidgets_zlib
+    wxWidgets_core wxWidgets_base #wxWidgets_regex
+    #wxWidgets_jpeg wxWidgets_tiff wxWidgets_png wxWidgets_zlib
     wxWidgets_xml # wx XML support (except: wxWidgets_libwxexpat)
     wxWidgets_net # for "Check for updates" support
 )
 
-set(CXX_FLAGS -I/usr/local/lib/wx/include/gtk3-unicode-3.3 -I/usr/local/include/wx-3.3 -DWXUSINGDLL -D__WXGTK3__ -D__WXGTK__ -D_FILE_OFFSET_BITS=64) # get this via /dist/wx-config --cxxflags
+target_compile_definitions(${PROJECT_NAME} PRIVATE 
+    SDBUS_CPP_VERSION="${sdbus-c++_VERSION}"
+)
+
+set(CXX_FLAGS -I/usr/local/lib/wx/include/gtk3-unicode-3.4 -I/usr/local/include/wx-3.4 -DWXUSINGDLL -D__WXGTK3__ -D__WXGTK__ -D_FILE_OFFSET_BITS=64) # get this via /dist/wx-config --cxxflags
 
 target_compile_options(${PROJECT_NAME} PRIVATE -fms-extensions -Werror -DHAVE_CONFIG_H -DHAVE_CXX11 ${CXX_FLAGS})
 

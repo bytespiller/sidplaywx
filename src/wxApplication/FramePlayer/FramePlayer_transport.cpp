@@ -28,6 +28,58 @@ bool FramePlayer::TryPlayPlaylistItem(const PlaylistTreeModelNode& activatedNode
         return false;
     }
 
+    constexpr char PROBLEMATIC_OPL_PREFS_TIP[] = "Note: you can disable OPL tunes in the Preferences to avoid this situation.";
+
+    if (!_problematicOplTainted && activatedNode.oplProblematic)
+    {
+        wxMessageDialog dlg
+        (
+            this,
+            "Switch to OPL stability mode?",
+            activatedNode.title + ".sid",
+            wxYES_NO | wxNO_DEFAULT | wxICON_QUESTION
+        );
+
+        dlg.SetExtendedMessage
+        (
+            wxString("This tune uses a Yamaha FM OPL chip (SFX Sound Expander / FM YAM) in the $DF00-$DFFF range, which requires stability mode in this version of sidplaywx.\n\n") +
+            "Until you restart the app:\n" +
+            "- Only OPL tunes can be played.\n" +
+            "- Realtime seeking is disabled (instant seek only).\n\n" +
+            PROBLEMATIC_OPL_PREFS_TIP
+        );
+
+        dlg.SetYesNoLabels("Switch to OPL", "Cancel");
+
+        if (dlg.ShowModal() == wxID_NO)
+        {
+            return false;
+        }
+
+        _problematicOplTainted = true;
+
+        SetTitle(GetTitle() + " [OPL-only mode]");
+
+        // Auto-enable pre-render mode (since the realtime is not supported for OPL in stability mode)
+        if (!_app.currentSettings->GetOption(Settings::AppSettings::ID::PreRenderEnabled)->GetValueAsBool())
+        {
+            OnRepeatModeExtraOptionToggled(ExtraOptionId::PreRenderEnabled);
+        }
+    }
+
+    if (_problematicOplTainted && !activatedNode.oplProblematic)
+    {
+        wxMessageBox
+        (
+            "Cannot play non-OPL tune while OPL stability mode is active.\n\n" +
+            wxString("Restart the app to restore normal behavior.\n").Append(PROBLEMATIC_OPL_PREFS_TIP),
+            activatedNode.title + ".sid",
+            wxOK | wxICON_EXCLAMATION
+        );
+
+        return false;
+    }
+
     int subsong = activatedNode.defaultSubsong;
 
     const PlaylistTreeModelNode* nodeToPlay = &activatedNode;
@@ -102,6 +154,11 @@ bool FramePlayer::TryPlayNextValidSong()
     const PlaylistTreeModelNode* const node = _ui->treePlaylist->GetNextSong();
     if (node != nullptr)
     {
+        if (!_problematicOplTainted && node->oplProblematic)
+        {
+            return false;
+        }
+
         return TryPlayPlaylistItem(*node);
     }
 

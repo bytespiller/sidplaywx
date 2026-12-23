@@ -47,8 +47,8 @@ namespace Settings
 		virtual ~Option() = default;
 
 	public:
-		void UpdateValue(const Var& newValue);
-		void UpdateValue(const Option& other);
+		void UpdateValue(const Var& newValue, bool asDefaultValue = false);
+		void UpdateValue(const Option& other, bool asDefaultValue = false);
 
 	public:
 		bool HasValue() const;

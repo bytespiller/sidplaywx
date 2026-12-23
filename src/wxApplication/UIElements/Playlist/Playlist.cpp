@@ -221,12 +221,12 @@ namespace UIElements
 			return width + COL_PADDING;
 		}
 
-		PlaylistTreeModelNode& Playlist::AddMainSong(const wxString& title, const wxString& filepath, int defaultSubsong, uint_least32_t duration, const wxString& hvscPath, const char* md5, const wxString& author, const wxString& copyright, PlaylistTreeModelNode::RomRequirement romRequirement, bool playable, const wxString& musCompanionStrFilePath)
+		PlaylistTreeModelNode& Playlist::AddMainSong(const wxString& title, const wxString& filepath, int defaultSubsong, uint_least32_t duration, const wxString& hvscPath, const char* md5, bool oplProblematic, const wxString& author, const wxString& copyright, PlaylistTreeModelNode::RomRequirement romRequirement, bool playable, const wxString& musCompanionStrFilePath)
 		{
 			_ResetColumnSortingIndicator();
 
 			// Create item
-			_model.entries.emplace_back(new PlaylistTreeModelNode(_NextFreeItemUid(), nullptr, title, filepath, defaultSubsong, duration, hvscPath, md5, author, copyright, romRequirement, playable, musCompanionStrFilePath));
+			_model.entries.emplace_back(new PlaylistTreeModelNode(_NextFreeItemUid(), nullptr, title, filepath, defaultSubsong, duration, hvscPath, md5, oplProblematic, author, copyright, romRequirement, playable, musCompanionStrFilePath));
 
 			// Notify the wx base control of change
 			wxDataViewItem childNotify = wxDataViewItem(_model.entries.back().get());
@@ -257,7 +257,7 @@ namespace UIElements
 				for (const uint_least32_t duration : durations)
 				{
 					++cnt;
-					PlaylistTreeModelNode& newChildNode = parent.AddChild(new PlaylistTreeModelNode(_NextFreeItemUid(), &parent, titles.at(cnt - 1), parent.filepath, cnt, duration, parent.hvscPath, parent.md5, "", "", parent.romRequirement, parent.IsPlayable(), parent.musCompanionStrFilePath), {});
+					PlaylistTreeModelNode& newChildNode = parent.AddChild(new PlaylistTreeModelNode(_NextFreeItemUid(), &parent, titles.at(cnt - 1), parent.filepath, cnt, duration, parent.hvscPath, parent.md5, parent.oplProblematic, "", "", parent.romRequirement, parent.IsPlayable(), parent.musCompanionStrFilePath), {});
 					notifyItems.Add(wxDataViewItem(&newChildNode));
 
 					// Indicate if default subsong

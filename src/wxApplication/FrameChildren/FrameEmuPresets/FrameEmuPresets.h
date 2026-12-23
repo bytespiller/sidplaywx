@@ -31,6 +31,7 @@
 
 class MyApp;
 class FramePlayer;
+class FramePrefs;
 
 enum class DirtyFlag
 {
@@ -58,6 +59,7 @@ public:
 public:
     bool Show(bool show = true) override;
     void ExternalEnableApplyButton(PassKey<FramePlayer>);
+    void ExternalResetPreset(PassKey<FramePrefs>);
 
 private:
 	void OnCharHook(wxKeyEvent& evt);

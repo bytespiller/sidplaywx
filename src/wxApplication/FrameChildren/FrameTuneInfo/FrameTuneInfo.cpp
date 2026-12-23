@@ -20,9 +20,42 @@
 #include "../../Config/UIStrings.h"
 #include "../../Helpers/HelpersWx.h"
 #include "../../UIElements/Playlist/Components/PlaylistModel.h"
-#include "../../../PlaybackController/PlaybackController.h"
 #include "../../../HvscSupport/Stil/Stil.h"
+#include "../../../PlaybackController/PlaybackController.h"
+#include "../../../PlaybackController/PlaybackWrappers/Input/SidDecoder/SidConst.h"
 #include <sidplayfp/SidTuneInfo.h>
+
+namespace
+{
+	wxString TuneModelToString(SidTuneInfo::model_t model)
+	{
+		switch (model)
+		{
+			case SidTuneInfo::model_t::SIDMODEL_6581:
+				return "6581";
+			case SidTuneInfo::model_t::SIDMODEL_8580:
+				return "8580";
+			case SidTuneInfo::model_t::SIDMODEL_ANY:
+				return "any";
+			default:
+				return "unknown";
+		}
+	}
+
+	wxString SidModelToString(SidConfig::sid_model_t model)
+	{
+		switch (model)
+		{
+			case SidConfig::sid_model_t::MOS6581:
+				return "6581";
+			case SidConfig::sid_model_t::MOS8580:
+				return "8580";
+			default:
+				__builtin_trap(); // New one appeared, should update this switch case...
+				return "other";
+		}
+	}
+}
 
 FrameTuneInfo::FrameTuneInfo(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, const PlaybackController& playbackInfo, Stil& stil)
 	: wxDialog(parent, wxID_ANY, title, pos, size, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER | wxSTAY_ON_TOP),
@@ -128,13 +161,25 @@ void FrameTuneInfo::UpdateInfo(const PlaylistTreeModelNode* const node)
 	SetPropertyValue(Strings::TuneInfo::TUNE_ADDR_INIT, wxString::Format("$%04x", sidInfo.initAddr()).MakeUpper().ToStdString());
 	SetPropertyValue(Strings::TuneInfo::TUNE_ADDR_PLAY, wxString::Format("$%04x", sidInfo.playAddr()).MakeUpper().ToStdString());
 
-	SetPropertyValue(Strings::TuneInfo::TUNE_ADDR_SID1, wxString::Format("$%04x", sidInfo.sidChipBase(0)).MakeUpper().ToStdString());
-	SetPropertyValue(Strings::TuneInfo::TUNE_ADDR_SID2, (sidInfo.sidChips() > 1) ? wxString::Format("$%04x", sidInfo.sidChipBase(1)).MakeUpper().ToStdString() : "-");
-	SetPropertyValue(Strings::TuneInfo::TUNE_ADDR_SID3, (sidInfo.sidChips() > 2) ? wxString::Format("$%04x", sidInfo.sidChipBase(2)).MakeUpper().ToStdString() : "-");
+	for (int i = 0; i < SidConst::MAX_CHIPS; ++i)
+	{
+		const wxString name(wxString::Format(Strings::TuneInfo::TUNE_SID_INFO_ID, i + 1));
+		if (i < sidInfo.sidChips())
+		{
+			const wxString addr(wxString::Format("$%04x", sidInfo.sidChipBase(i)).MakeUpper());
+
+			const wxString sidCanonical(TuneModelToString(sidInfo.sidModel(i)));
+			const wxString sidForced(SidModelToString(_playbackInfo.GetCurrentlyEffectiveSidModel(i)));
+			const wxString displayedSidModel((sidCanonical == sidForced) ? sidCanonical : wxString::Format("%s [%s]", sidCanonical, sidForced));
+
+			SetPropertyValue(name, wxString::Format("%s: SID %s", addr, displayedSidModel).ToStdString());
+		}
+		_ui->propertyGrid->GetProperty(name)->Hide(i >= sidInfo.sidChips());
+	}
 
 	SetPropertyValue(Strings::TuneInfo::TUNE_SIZE, wxString::Format("%i ($%04x) / %i ($%04x)", sidInfo.c64dataLen(), sidInfo.c64dataLen(), sidInfo.dataFileLen(), sidInfo.dataFileLen()).MakeUpper().ToStdString());
 	SetPropertyValue(Strings::TuneInfo::TUNE_SUBSONG, wxString::Format("%i / %i (%i)", sidInfo.currentSong(), sidInfo.songs(), sidInfo.startSong()).ToStdString());
-	SetPropertyValue(Strings::TuneInfo::TUNE_MODEL_SID, _playbackInfo.GetCurrentTuneSidDescription(false));
+	SetPropertyValue(Strings::TuneInfo::TUNE_MODEL_CHIPS, _playbackInfo.GetCurrentTuneChipsDescription(false));
 	SetPropertyValue(Strings::TuneInfo::TUNE_MODEL_C64, _playbackInfo.GetCurrentTuneSpeedDescription());
 
 	{ // ROM requirement

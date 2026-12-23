@@ -1,6 +1,6 @@
 /*
  * This file is part of sidplaywx, a GUI player for Commodore 64 SID music files.
- * Copyright (C) 2021-2025 Jasmin Rutic (bytespiller@gmail.com)
+ * Copyright (C) 2021-2026 Jasmin Rutic (bytespiller@gmail.com)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -87,6 +87,7 @@ void FramePlaybackMods::UpdateUiState()
 
     const bool changeable = !(_app.GetPlaybackInfo().GetState() != PlaybackController::State::Stopped && _app.currentSettings->GetOption(Settings::AppSettings::ID::PreRenderEnabled)->GetValueAsBool());
     _ui->labelPreRenderActive->Show(!changeable);
+    _ui->labelVoicesControlTip->Show(!_ui->labelPreRenderActive->IsShown());
 
     const PlaybackController& playback = _app.GetPlaybackInfo();
     const int sidChipsRequired = playback.GetCurrentTuneSidChipsRequired();
@@ -119,7 +120,7 @@ void FramePlaybackMods::UpdateUiState()
     }
 
     // Other
-    _ui->SetActiveSidsIndicator(sidChipsRequired);
+    _ui->RefreshVisibleSids(sidChipsRequired);
     _ui->sliderPlaybackSpeed->SetValue(playback.GetPlaybackSpeedFactor() * 100);
 }
 

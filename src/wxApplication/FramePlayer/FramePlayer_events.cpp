@@ -120,12 +120,24 @@ void FramePlayer::OnButtonRepeatMode(wxCommandEvent& evt)
 
 void FramePlayer::OnSeekBackward(wxCommandEvent& evt)
 {
+    if (_problematicOplTainted && !_app.currentSettings->GetOption(Settings::AppSettings::ID::PreRenderEnabled)->GetValueAsBool())
+    {
+        UpdateUiState();
+        return;
+    }
+
     _app.SeekTo(evt.GetExtraLong());
     UpdateUiState();
 }
 
 void FramePlayer::OnSeekForward(wxCommandEvent& evt)
 {
+    if (_problematicOplTainted && !_app.currentSettings->GetOption(Settings::AppSettings::ID::PreRenderEnabled)->GetValueAsBool())
+    {
+        UpdateUiState();
+        return;
+    }
+
     _app.SeekTo(evt.GetExtraLong());
     UpdateUiState();
 }

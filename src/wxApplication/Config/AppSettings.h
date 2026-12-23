@@ -39,24 +39,13 @@ namespace Settings
 			static constexpr const char* const VirtualStereoSideVolumeFactor = "VirtualStereoSideVolumeFactor";
 			static constexpr const char* const VirtualStereoMultiSid = "VirtualStereoMultiSid";
 
-			static constexpr const char* const PanMatrix_2Sid_FirstLeft = "PanMatrix_2Sid_FirstLeft";
-			static constexpr const char* const PanMatrix_2Sid_FirstRight = "PanMatrix_2Sid_FirstRight";
-			static constexpr const char* const PanMatrix_2Sid_SecondLeft = "PanMatrix_2Sid_SecondLeft";
-			static constexpr const char* const PanMatrix_2Sid_SecondRight = "PanMatrix_2Sid_SecondRight";
-
-			static constexpr const char* const PanMatrix_3Sid_FirstLeft = "PanMatrix_3Sid_FirstLeft";
-			static constexpr const char* const PanMatrix_3Sid_FirstRight = "PanMatrix_3Sid_FirstRight";
-			static constexpr const char* const PanMatrix_3Sid_SecondLeft = "PanMatrix_3Sid_SecondLeft";
-			static constexpr const char* const PanMatrix_3Sid_SecondRight = "PanMatrix_3Sid_SecondRight";
-			static constexpr const char* const PanMatrix_3Sid_ThirdLeft = "PanMatrix_3Sid_ThirdLeft";
-			static constexpr const char* const PanMatrix_3Sid_ThirdRight = "PanMatrix_3Sid_ThirdRight";
-
 			static constexpr const char* const PreRenderEnabled = "PreRenderEnabled";
 			static constexpr const char* const AutoPlay = "AutoPlay";
 			static constexpr const char* const SongFallbackDuration = "SongFallbackDuration";
 			static constexpr const char* const SkipShorter = "SkipShorter";
 			static constexpr const char* const PopSilencer = "PopSilencer";
 			static constexpr const char* const DragDropMode = "DragDropMode";
+			static constexpr const char* const SkipProblematicOplTunes = "SkipProblematicOplTunes";
 
 			static constexpr const char* const RepeatMode = "RepeatMode";
 			static constexpr const char* const RepeatModeIncludeSubsongs = "RepeatModeIncludeSubsongs";
@@ -84,7 +73,6 @@ namespace Settings
 			static constexpr const char* const WaveOffset6581 = "WaveOffset6581";
 
 			static constexpr const char* const Old6581caps = "Old6581caps";
-			static constexpr const char* const StrongPS = "StrongPS";
 			static constexpr const char* const DigiBoost = "DigiBoost";
 
 			static constexpr const char* const RomKernalPath = "RomKernalPath";
@@ -185,7 +173,7 @@ namespace Settings
 		static constexpr char PREFERRED_DEFAULT_AUDIO_DEVICE_NAME[] = "";
 #endif
 
-		static constexpr int NOISE_LEVEL_MIN = 0;
+		static constexpr int NOISE_LEVEL_MIN = 1; // TODO: allow setting to 0 when libresidfp 1.3.1 is properly released (and also update the DESC_NOISE_LEVEL text)
 		static constexpr int NOISE_LEVEL_MAX = 8;
 
 		/// @brief Same as GetDefaultSettings()
@@ -201,18 +189,6 @@ namespace Settings
 				DefaultOption(ID::VirtualStereoSideVolumeFactor, 0.18),
 				DefaultOption(ID::VirtualStereoMultiSid, false),
 
-				DefaultOption(ID::PanMatrix_2Sid_FirstLeft, 1.0),
-				DefaultOption(ID::PanMatrix_2Sid_FirstRight, 0.5),
-				DefaultOption(ID::PanMatrix_2Sid_SecondLeft, 0.5),
-				DefaultOption(ID::PanMatrix_2Sid_SecondRight, 1.0),
-
-				DefaultOption(ID::PanMatrix_3Sid_FirstLeft, 1.0),
-				DefaultOption(ID::PanMatrix_3Sid_FirstRight, 0.5),
-				DefaultOption(ID::PanMatrix_3Sid_SecondLeft, 1.0),
-				DefaultOption(ID::PanMatrix_3Sid_SecondRight, 1.0),
-				DefaultOption(ID::PanMatrix_3Sid_ThirdLeft, 0.5),
-				DefaultOption(ID::PanMatrix_3Sid_ThirdRight, 1.0),
-
 				DefaultOption(ID::PreRenderEnabled, false),
 				DefaultOption(ID::AutoPlay, true),
 				DefaultOption(ID::RepeatMode, static_cast<int>(UIElements::RepeatModeButton::RepeatMode::Normal)),
@@ -222,6 +198,7 @@ namespace Settings
 				DefaultOption(ID::SkipShorter, 0),
 				DefaultOption(ID::PopSilencer, 100),
 				DefaultOption(ID::DragDropMode, static_cast<int>(DragDropMode::Dual)),
+				DefaultOption(ID::SkipProblematicOplTunes, false),
 
 				DefaultOption(ID::SystemTheme, static_cast<int>(SystemTheme::Auto)),
 				DefaultOption(ID::SelectionFollowsPlayback, true),
@@ -245,7 +222,6 @@ namespace Settings
 				DefaultOption(ID::WaveOffset6581, 0.0),
 
 				DefaultOption(ID::Old6581caps, static_cast<int>(SidCaps::New_C470PF)),
-				DefaultOption(ID::StrongPS, false),
 				DefaultOption(ID::DigiBoost, false),
 
 				DefaultOption(ID::RomKernalPath, ""),

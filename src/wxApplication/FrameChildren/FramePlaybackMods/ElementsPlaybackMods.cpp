@@ -17,37 +17,38 @@
  */
 
 #include "ElementsPlaybackMods.h"
+#include "../ScrolledPanel.h"
 #include "../../Config/UIStrings.h"
 #include <wx/statline.h>
+#include <algorithm>
+
+enum
+{
+    ID_VOICE_SOLO = wxID_HIGHEST + 1,
+    ID_VOICE_SOLO_ALL_SIDS,
+    ID_VOICES_ENABLE_ALL,
+    ID_VOICES_DISABLE_ALL
+};
 
 namespace FrameElements // Static functions.
 {
 	static constexpr int BOX_BORDER_SIZE = 2;
 
-	static wxCheckBox* NewVoiceCheckBox(wxStaticBoxSizer& parent, const wxString& label, unsigned int sidNum, unsigned int voice)
+	static wxCheckBox* NewVoiceCheckBox(wxWindow& parentWindow, wxBoxSizer& sizer, const wxString& label, unsigned int sidNum, unsigned int voice)
 	{
-	    wxCheckBox* chkBox = new wxCheckBox(parent.GetStaticBox(), wxID_ANY, label);
+	    wxCheckBox* chkBox = new wxCheckBox(&parentWindow, wxID_ANY, label);
 		chkBox->SetRefData(new ElementsPlaybackMods::VoiceCheckBoxData(*chkBox, sidNum, voice));
-	    parent.Add(chkBox, 0, wxEXPAND, 0);
+	    sizer.Add(chkBox, 0, wxEXPAND, 0);
 		return chkBox;
 	}
 
-	static wxStaticLine* NewHorizontalLine(wxStaticBoxSizer& parent)
+	static wxStaticLine* NewHorizontalLine(wxWindow& parentWindow, wxBoxSizer& sizer)
 	{
-		parent.Add(0, BOX_BORDER_SIZE * 2);
-		wxStaticLine* line = new wxStaticLine(parent.GetStaticBox());
-		parent.Add(line, 0, wxEXPAND, 0);
-		parent.Add(0, BOX_BORDER_SIZE * 2);
+		sizer.Add(0, BOX_BORDER_SIZE * 2);
+		wxStaticLine* line = new wxStaticLine(&parentWindow);
+		sizer.Add(line, 0, wxEXPAND, 0);
+		sizer.Add(0, BOX_BORDER_SIZE * 2);
 		return line;
-	}
-
-	static wxStaticText* NewActiveSidLabel(wxStaticBoxSizer& parent)
-	{
-		parent.Add(0, 0, 1, 0, 0);
-		wxStaticText* retLabel = new wxStaticText(parent.GetStaticBox(), wxID_ANY, Strings::PlaybackMods::VOICE_ACTIVE, wxDefaultPosition, wxDefaultSize, wxALIGN_CENTER_HORIZONTAL | wxST_NO_AUTORESIZE);
-		retLabel->Enable(false);
-		parent.Add(retLabel, 0, wxEXPAND | wxRESERVE_SPACE_EVEN_IF_HIDDEN, 0);
-		return retLabel;
 	}
 }
 
@@ -68,59 +69,52 @@ namespace FrameElements
 		_parentPanel(panel)
 	{
 	    wxBoxSizer* sizerParent = new wxBoxSizer(wxVERTICAL);
-	    wxStaticBoxSizer* sizerChannels = new wxStaticBoxSizer(wxHORIZONTAL, &_parentPanel, Strings::PlaybackMods::SID_VOICES_TITLE);
+	    wxStaticBoxSizer* sizerChannels = new wxStaticBoxSizer(wxVERTICAL, &_parentPanel, Strings::PlaybackMods::SID_VOICES_TITLE);
 	    sizerParent->Add(sizerChannels, 1, wxEXPAND, 0);
 
-		// SID 1
+		// Scrolled container inside the outer SID Voices static box
+		_sidScrollPanel = new ScrolledPanel(sizerChannels->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHSCROLL);
+		sizerChannels->Add(_sidScrollPanel, 1, wxEXPAND | wxALL, BOX_BORDER_SIZE);
+
+		wxBoxSizer* sizerScrollChips = new wxBoxSizer(wxHORIZONTAL);
+
+		// Create SIDs toggles blocks
+		for (std::size_t i = 0; i < sidChips.size(); ++i)
 		{
-			wxStaticBoxSizer* sizerVoices1 = new wxStaticBoxSizer(wxVERTICAL, sizerChannels->GetStaticBox(), wxString::Format("%s %i", Strings::PlaybackMods::SID_TITLE, 1));
-			sizerChannels->Add(sizerVoices1, 1, wxEXPAND | wxTOP | wxRIGHT, BOX_BORDER_SIZE);
+			FrameElements::SidChipToggles& toggles = sidChips.at(i);
+			const unsigned int sidIndex = static_cast<unsigned int>(i);
 
-			static constexpr unsigned int SID1 = 0;
-			chkSid1_1 = NewVoiceCheckBox(*sizerVoices1, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 1), SID1, Toggle::VOICE1);
-			chkSid1_2 = NewVoiceCheckBox(*sizerVoices1, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 2), SID1, Toggle::VOICE2);
-			chkSid1_3 = NewVoiceCheckBox(*sizerVoices1, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 3), SID1, Toggle::VOICE3);
+			// Single vertical divider between SID blocks (SID 2..N)
+			if (i > 0)
+			{
+				toggles.leftDivider = new wxStaticLine(_sidScrollPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_VERTICAL);
+				sizerScrollChips->Add(toggles.leftDivider, 0, wxEXPAND | wxLEFT | wxRIGHT, BOX_BORDER_SIZE);
+			}
 
-			NewHorizontalLine(*sizerVoices1);
-			chkSid1_digi = NewVoiceCheckBox(*sizerVoices1, Strings::PlaybackMods::SID_DIGI, SID1, Toggle::DIGI);
-			chkSid1_filter = NewVoiceCheckBox(*sizerVoices1, Strings::PlaybackMods::SID_FILTER, SID1, Toggle::FILTER);
+			toggles.mainSizer = new wxBoxSizer(wxVERTICAL);
+			sizerScrollChips->Add(toggles.mainSizer, 1, wxEXPAND);
 
-			labelActiveSid1 = NewActiveSidLabel(*sizerVoices1);
+			// Column header replacing the old wxStaticBoxSizer title
+			wxStaticText* lblSidTitle = new wxStaticText(_sidScrollPanel, wxID_ANY, wxString::Format("%s %u", Strings::PlaybackMods::SID_TITLE, sidIndex + 1));
+			lblSidTitle->SetFont(lblSidTitle->GetFont().MakeBold());
+			toggles.mainSizer->Add(lblSidTitle, 0, wxBOTTOM, BOX_BORDER_SIZE);
+
+			toggles.chkVoice1 = NewVoiceCheckBox(*_sidScrollPanel, *toggles.mainSizer, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 1), sidIndex, Toggle::VOICE1);
+			toggles.chkVoice2 = NewVoiceCheckBox(*_sidScrollPanel, *toggles.mainSizer, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 2), sidIndex, Toggle::VOICE2);
+			toggles.chkVoice3 = NewVoiceCheckBox(*_sidScrollPanel, *toggles.mainSizer, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 3), sidIndex, Toggle::VOICE3);
+
+			NewHorizontalLine(*_sidScrollPanel, *toggles.mainSizer);
+			toggles.chkDigi = NewVoiceCheckBox(*_sidScrollPanel, *toggles.mainSizer, Strings::PlaybackMods::SID_DIGI, sidIndex, Toggle::DIGI);
+			toggles.chkFilter = NewVoiceCheckBox(*_sidScrollPanel, *toggles.mainSizer, Strings::PlaybackMods::SID_FILTER, sidIndex, Toggle::FILTER);
 		}
 
-		// SID 2
-		{
-			wxStaticBoxSizer* sizerVoices2 = new wxStaticBoxSizer(wxVERTICAL, sizerChannels->GetStaticBox(), wxString::Format("%s %i", Strings::PlaybackMods::SID_TITLE, 2));
-			sizerChannels->Add(sizerVoices2, 1, wxEXPAND | wxTOP | wxLEFT, BOX_BORDER_SIZE);
+		_sidScrollPanel->SetSizer(sizerScrollChips);
+		_sidScrollPanel->SetScrollRate(_sidScrollPanel->GetCharWidth(), 0);
 
-			static constexpr unsigned int SID2 = 1;
-			chkSid2_1 = NewVoiceCheckBox(*sizerVoices2, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 1), SID2, Toggle::VOICE1);
-			chkSid2_2 = NewVoiceCheckBox(*sizerVoices2, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 2), SID2, Toggle::VOICE2);
-			chkSid2_3 = NewVoiceCheckBox(*sizerVoices2, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 3), SID2, Toggle::VOICE3);
-
-			NewHorizontalLine(*sizerVoices2);
-			chkSid2_digi = NewVoiceCheckBox(*sizerVoices2, Strings::PlaybackMods::SID_DIGI, SID2, Toggle::DIGI);
-			chkSid2_filter = NewVoiceCheckBox(*sizerVoices2, Strings::PlaybackMods::SID_FILTER, SID2, Toggle::FILTER);
-
-			labelActiveSid2 = NewActiveSidLabel(*sizerVoices2);
-		}
-
-		// SID 3
-		{
-			wxStaticBoxSizer* sizerVoices3 = new wxStaticBoxSizer(wxVERTICAL, sizerChannels->GetStaticBox(), wxString::Format("%s %i", Strings::PlaybackMods::SID_TITLE, 3));
-			sizerChannels->Add(sizerVoices3, 1, wxEXPAND | wxTOP | wxLEFT, BOX_BORDER_SIZE);
-
-			static constexpr unsigned int SID3 = 2;
-			chkSid3_1 = NewVoiceCheckBox(*sizerVoices3, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 1), SID3, Toggle::VOICE1);
-			chkSid3_2 = NewVoiceCheckBox(*sizerVoices3, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 2), SID3, Toggle::VOICE2);
-			chkSid3_3 = NewVoiceCheckBox(*sizerVoices3, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 3), SID3, Toggle::VOICE3);
-
-			NewHorizontalLine(*sizerVoices3);
-			chkSid3_digi = NewVoiceCheckBox(*sizerVoices3, Strings::PlaybackMods::SID_DIGI, SID3, Toggle::DIGI);
-			chkSid3_filter = NewVoiceCheckBox(*sizerVoices3, Strings::PlaybackMods::SID_FILTER, SID3, Toggle::FILTER);
-
-			labelActiveSid3 = NewActiveSidLabel(*sizerVoices3);
-		}
+		// Click-modifiers tip
+		labelVoicesControlTip = new wxStaticText(sizerChannels->GetStaticBox(), wxID_ANY, Strings::PlaybackMods::VOICES_CONTROLS_TIP, wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END);
+		labelVoicesControlTip->SetForegroundColour(wxSystemSettings::GetColour(wxSYS_COLOUR_GRAYTEXT));
+		sizerChannels->Add(labelVoicesControlTip);
 
 		// Pre-render active label
 		labelPreRenderActive = new wxStaticText(&_parentPanel, wxID_ANY, Strings::PlaybackMods::VOICES_UNAVAILABLE_PRERENDER, wxDefaultPosition, wxDefaultSize, wxST_ELLIPSIZE_END);
@@ -163,72 +157,169 @@ namespace FrameElements
 		sliderPlaybackSpeed->Bind(wxEVT_CONTEXT_MENU, &OnSliderPlaybackSpeedContextMenuOpen, this);
 	}
 
-	void ElementsPlaybackMods::SetAllCheckBoxesState(bool checked)
+	void ElementsPlaybackMods::RefreshVisibleSids(unsigned int count)
 	{
-		for (wxCheckBox* const chkBox : GetVoiceCheckBoxes())
+		for (std::size_t i = 0; i < sidChips.size(); ++i)
 		{
-			chkBox->SetValue(checked); // This won't trigger an event.
-		}
-	}
+			const bool isVisible = (i < count);
 
-	void ElementsPlaybackMods::SetActiveSidsIndicator(unsigned int count)
-	{
-		unsigned int index = 0;
-		for (wxStaticText* label : {labelActiveSid1, labelActiveSid2, labelActiveSid3})
-		{
-			++index;
-			label->Show(index <= count);
+			if (sidChips[i].leftDivider != nullptr)
+			{
+				sidChips[i].leftDivider->Show(isVisible);
+			}
+
+			sidChips[i].mainSizer->Show(isVisible);
 		}
 
+		_sidScrollPanel->FitInside();
 		_parentPanel.Layout();
 	}
 
 	std::vector<wxCheckBox*> ElementsPlaybackMods::GetVoiceCheckBoxes()
 	{
-		return {chkSid1_1, chkSid1_2, chkSid1_3, chkSid2_1, chkSid2_2, chkSid2_3, chkSid3_1, chkSid3_2, chkSid3_3};
+		std::vector<wxCheckBox*> allVoices;
+		allVoices.reserve(sidChips.size() * 3);
+
+		for (const FrameElements::SidChipToggles& toggles : sidChips)
+		{
+			allVoices.emplace_back(toggles.chkVoice1);
+			allVoices.emplace_back(toggles.chkVoice2);
+			allVoices.emplace_back(toggles.chkVoice3);
+		}
+
+		return allVoices;
 	}
 
 	std::vector<wxCheckBox*> ElementsPlaybackMods::GetDigiCheckBoxes()
 	{
-		return {chkSid1_digi, chkSid2_digi, chkSid3_digi};
+		std::vector<wxCheckBox*> result(sidChips.size());
+		std::transform(sidChips.cbegin(), sidChips.cend(), result.begin(), [](const FrameElements::SidChipToggles& toggles) { return toggles.chkDigi; });
+		return result;
 	}
 
 	std::vector<wxCheckBox*> ElementsPlaybackMods::GetFilterCheckBoxes()
 	{
-		return {chkSid1_filter, chkSid2_filter, chkSid3_filter};
+		std::vector<wxCheckBox*> result(sidChips.size());
+		std::transform(sidChips.cbegin(), sidChips.cend(), result.begin(), [](const FrameElements::SidChipToggles& toggles) { return toggles.chkFilter; });
+		return result;
 	}
 
 	void ElementsPlaybackMods::OnVoiceCheckboxContextMenuOpen(wxContextMenuEvent& evt)
 	{
 		wxCheckBox* targetCheckBox = dynamic_cast<wxCheckBox*>(evt.GetEventObject());
 
-		wxMenu* menu = new wxMenu();
-		menu->SetRefData(targetCheckBox->GetRefData());
-
- 		menu->Append(wxID_ANY, wxString::Format("%s %s", Strings::PlaybackMods::VOICE_MENU_ITEM_SOLO, targetCheckBox->GetLabelText()));
-
-		menu->Bind(wxEVT_COMMAND_MENU_SELECTED, &OnVoiceCheckboxPopupMenuSoloClick, this);
-		targetCheckBox->PopupMenu(menu);
-	}
-
-	void ElementsPlaybackMods::OnVoiceCheckboxPopupMenuSoloClick(wxCommandEvent& evt)
-	{
-		const VoiceCheckBoxData* const activeData = dynamic_cast<VoiceCheckBoxData*>(evt.GetEventObject()->GetRefData());
+		VoiceCheckBoxData* const activeData = dynamic_cast<VoiceCheckBoxData*>(targetCheckBox->GetRefData());
 		assert(activeData != nullptr);
 
-		for (wxCheckBox* chkBox : GetVoiceCheckBoxes())
+		wxMenu menu;
+		menu.SetClientData(targetCheckBox);
+
+		if (targetCheckBox)
 		{
-			const VoiceCheckBoxData* const otherData = dynamic_cast<VoiceCheckBoxData*>(chkBox->GetRefData());
-			assert(otherData != nullptr);
+			const wxString label = targetCheckBox->GetLabelText();
+			menu.Append(ID_VOICE_SOLO, wxString::Format("%s %s (SID %i)", Strings::PlaybackMods::VOICE_MENU_ITEM_SOLO, label, activeData->sidNum + 1));
+			menu.Append(ID_VOICE_SOLO_ALL_SIDS, wxString::Format("%s %s (SID %i %s)", Strings::PlaybackMods::VOICE_MENU_ITEM_SOLO, label, activeData->sidNum + 1, Strings::PlaybackMods::ONLY_SUFFIX));
+			menu.AppendSeparator();
+		}
 
-			if (activeData->sidNum == otherData->sidNum)
+		menu.Append(ID_VOICES_ENABLE_ALL, Strings::PlaybackMods::VOICE_MENU_ITEM_ENABLE_ALL);
+		menu.Append(ID_VOICES_DISABLE_ALL, Strings::PlaybackMods::VOICE_MENU_ITEM_DISABLE_ALL);
+
+		#pragma region Disable inactionable actions
+
+		bool anyOtherInSidEnabled = false;
+		bool anyOtherGlobalEnabled = false;
+		bool anyUnchecked = false;
+		bool anyChecked = false;
+
+		for (wxCheckBox* voice : GetVoiceCheckBoxes())
+		{
+			const bool checked = voice->IsChecked() && voice->IsShownOnScreen();
+			anyUnchecked |= !checked;
+			anyChecked |= checked;
+
+			if (targetCheckBox && voice != targetCheckBox)
 			{
-				otherData->checkBoxObject.get().SetValue(activeData->voice == otherData->voice); // This won't trigger an event.
+				anyOtherGlobalEnabled |= checked;
+				const auto* otherData = dynamic_cast<VoiceCheckBoxData*>(voice->GetRefData());
+				if (activeData && otherData && activeData->sidNum == otherData->sidNum)
+				{
+					anyOtherInSidEnabled |= checked;
+				}
+			}
+		}
 
-				wxCommandEvent evtNew(wxEVT_CHECKBOX, evt.GetId());
-				evtNew.SetEventObject(chkBox);
-				evtNew.SetInt(chkBox->IsChecked()); // evt.IsChecked() uses the same int.
-				chkBox->GetEventHandler()->AddPendingEvent(evtNew);
+		if (targetCheckBox)
+		{
+			const bool targetUnchecked = !targetCheckBox->IsChecked();
+			menu.Enable(ID_VOICE_SOLO, targetUnchecked || anyOtherInSidEnabled);
+			menu.Enable(ID_VOICE_SOLO_ALL_SIDS, targetUnchecked || anyOtherGlobalEnabled);
+		}
+
+		menu.Enable(ID_VOICES_ENABLE_ALL, anyUnchecked);
+		menu.Enable(ID_VOICES_DISABLE_ALL, anyChecked);
+
+		#pragma endregion
+
+		menu.Bind(wxEVT_MENU, &ElementsPlaybackMods::OnVoicePopupMenuClick, this);
+		targetCheckBox->PopupMenu(&menu); // Safe even when targetCheckBox is nullptr!
+	}
+
+	void ElementsPlaybackMods::OnVoicePopupMenuClick(wxCommandEvent& evt)
+	{
+		wxMenu* const menu = dynamic_cast<wxMenu*>(evt.GetEventObject());
+		wxCheckBox* const targetCheckBox = menu ? static_cast<wxCheckBox*>(menu->GetClientData()) : nullptr;
+
+		const VoiceCheckBoxData* activeData = nullptr;
+		if (evt.GetId() == ID_VOICE_SOLO || evt.GetId() == ID_VOICE_SOLO_ALL_SIDS)
+		{
+			if (!targetCheckBox)
+			{
+				return;
+			}
+			activeData = dynamic_cast<VoiceCheckBoxData*>(targetCheckBox->GetRefData());
+			assert(activeData != nullptr);
+		}
+
+		for (wxCheckBox* voice : GetVoiceCheckBoxes())
+		{
+			bool newState = voice->IsChecked();
+
+			switch (evt.GetId())
+			{
+				case ID_VOICE_SOLO:
+				{
+					const VoiceCheckBoxData* const otherData = dynamic_cast<VoiceCheckBoxData*>(voice->GetRefData());
+					assert(otherData != nullptr);
+					if (activeData->sidNum != otherData->sidNum)
+					{
+						continue; // Leave other SIDs untouched
+					}
+					newState = (voice == targetCheckBox);
+					break;
+				}
+				case ID_VOICE_SOLO_ALL_SIDS:
+					newState = (voice == targetCheckBox);
+					break;
+
+				case ID_VOICES_ENABLE_ALL:
+					newState = true;
+					break;
+
+				case ID_VOICES_DISABLE_ALL:
+					newState = false;
+					break;
+
+				default:
+					return;
+			}
+
+			if (voice->IsChecked() != newState)
+			{
+				wxCommandEvent evtNew(wxEVT_CHECKBOX, voice->GetId());
+				evtNew.SetEventObject(voice);
+				evtNew.SetInt(newState ? 1 : 0);
+				voice->GetEventHandler()->AddPendingEvent(evtNew);
 			}
 		}
 	}

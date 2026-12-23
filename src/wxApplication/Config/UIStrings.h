@@ -168,9 +168,15 @@ namespace Strings
 		inline constexpr const char* const SID_VOICE("Voice");
 		inline constexpr const char* const SID_DIGI("Digi samples");
 		inline constexpr const char* const SID_FILTER("Filter operation");
-		inline constexpr const char* const VOICE_ACTIVE("Active");
+
+
+		inline constexpr const char* const VOICE_MENU_ITEM_ENABLE_ALL("Enable all SID voices");
+		inline constexpr const char* const VOICE_MENU_ITEM_DISABLE_ALL("Disable all SID voices");
 		inline constexpr const char* const VOICE_MENU_ITEM_SOLO("Solo");
-		inline constexpr const char* const VOICES_UNAVAILABLE_PRERENDER("Voices state frozen during playback in Instant seeking mode.");
+		inline constexpr const char* const ONLY_SUFFIX("only");
+
+		inline constexpr const char* const VOICES_CONTROLS_TIP("Voices Ctrl+Click: Solo toggle, Ctrl+Shift+Click: Solo across all SIDs");
+		inline constexpr const char* const VOICES_UNAVAILABLE_PRERENDER("Voices state frozen during playback in Instant seeking mode");
 
 		inline constexpr const char* const SPEED_SLIDER("Playback Speed (%)");
 		inline constexpr const char* const SPEED_SLIDER_MENU_ITEM_RESET("Reset to 100%");
@@ -183,6 +189,9 @@ namespace Strings
 		inline constexpr const char* const SAVE_PROMPT_DEFAULT_NAME("Custom");
 		inline constexpr const char* const SAVE_PROMPT_CONFIRM_OVERWRITE("Overwrite: %s?");
 		inline constexpr const char* const SAVE_PROMPT_CONFIRM_DELETE("Delete preset: %s?");
+
+		inline constexpr const char* const COMMON_ENALBED("Enabled");
+		inline constexpr const char* const COMMON_DISABLED("Disabled");
 
 		inline constexpr const char* const TOOLTIP_BTN_PRESET_ADD("Save preset");
 		inline constexpr const char* const TOOLTIP_BTN_PRESET_REMOVE("Delete selected preset");
@@ -215,10 +224,10 @@ namespace Strings
 		inline constexpr const char* const TUNE_ADDR_PLAY("Play address");
 		inline constexpr const char* const TUNE_SIZE("Size data / file");
 		inline constexpr const char* const TUNE_SUBSONG("Song (default)");
-		inline constexpr const char* const TUNE_MODEL_SID("SID model");
-		inline constexpr const char* const TUNE_ADDR_SID1("SID 1 address");
-		inline constexpr const char* const TUNE_ADDR_SID2("SID 2 address");
-		inline constexpr const char* const TUNE_ADDR_SID3("SID 3 address");
+		inline constexpr const char* const TUNE_MODEL_CHIPS("Sound chips");
+
+		inline constexpr const char* const TUNE_SID_INFO_ID("SID %i address");
+
 		inline constexpr const char* const TUNE_MODEL_C64("Clock speed");
 		inline constexpr const char* const TUNE_TYPE("Type");
 		inline constexpr const char* const TUNE_ROM("ROM required");
@@ -269,47 +278,7 @@ namespace Strings
 		inline constexpr const char* const DESC_OUT_FXVIRTUALSTEREO_SIDE_VOLUME("Volume allocation of sides vs. center.\n- Min: 0.1 = center-focused sound stage (ball).\n- Max: 0.4 = wide-dispersed sound stage (donut).\n- Default: 0.18");
 
 		inline constexpr const char* const OPT_OUT_FXVIRTUALSTEREO_MULTISID("Multi-SID tunes Virtual stereo");
-		inline constexpr const char* const DESC_OUT_FXVIRTUALSTEREO_MULTISID("Governs whether the Virtual stereo applies to multi-SID tunes as well.\n- Enable to use the Virtual stereo with multi-SID tunes too (no hard-panning).\n- Disable to use the Multi-SID channel matrix for them instead (Normal). This will also eliminate any edge-case clipping/crackling.\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		#pragma region Multi-SID panning matrix (TODO: add support for 4SID once it becomes possible)
-
-		inline constexpr const char* const CATEGORY_MULTISID_PANNING_MATRIX("Multi-SID channel matrix");
-		inline constexpr const char* const DESC_CATEGORY_MULTISID_PANNING_MATRIX("Per-chip per-channel volume matrix allows advanced users to tweak multi-SID panning in detail.\nThis applies only to multi-SID tune types (2SID, 3SID, MUS+STR).\n\nThis large category is collapsed by default.");
-
-		// 2SID panning matrix
-		inline constexpr const char* const CATEGORY_2SID_PANNING_MATRIX("2SID tunes");
-		inline constexpr const char* const DESC_CATEGORY_2SID_PANNING_MATRIX("Per-chip channel volume matrix for tunes utilizing 2 SID chips.");
-
-		inline constexpr const char* const OPT_2SID_FIRST_LEFT("SID 1: Left");
-		inline constexpr const char* const DESC_2SID_FIRST_LEFT("SID 1 left volume when playing 2SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-		inline constexpr const char* const OPT_2SID_FIRST_RIGHT("SID 1: Right");
-		inline constexpr const char* const DESC_2SID_FIRST_RIGHT("SID 1 right volume when playing 2SID tunes.\nDefault: 0.5\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		inline constexpr const char* const OPT_2SID_SECOND_LEFT("SID 2: Left");
-		inline constexpr const char* const DESC_2SID_SECOND_LEFT("SID 2 left volume when playing 2SID tunes.\nDefault: 0.5\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-		inline constexpr const char* const OPT_2SID_SECOND_RIGHT("SID 2: Right");
-		inline constexpr const char* const DESC_2SID_SECOND_RIGHT("SID 2 right volume when playing 2SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		// 3SID panning matrix
-		inline constexpr const char* const CATEGORY_3SID_PANNING_MATRIX("3SID tunes");
-		inline constexpr const char* const DESC_CATEGORY_3SID_PANNING_MATRIX("Per-chip channel volume matrix for tunes utilizing 3 SID chips.");
-
-		inline constexpr const char* const OPT_3SID_FIRST_LEFT("SID 1: Left");
-		inline constexpr const char* const DESC_3SID_FIRST_LEFT("SID 1 left volume when playing 3SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-		inline constexpr const char* const OPT_3SID_FIRST_RIGHT("SID 1: Right");
-		inline constexpr const char* const DESC_3SID_FIRST_RIGHT("SID 1 right volume when playing 3SID tunes.\nDefault: 0.5\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		inline constexpr const char* const OPT_3SID_SECOND_LEFT("SID 2: Left");
-		inline constexpr const char* const DESC_3SID_SECOND_LEFT("SID 2 left volume when playing 3SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-		inline constexpr const char* const OPT_3SID_SECOND_RIGHT("SID 2: Right");
-		inline constexpr const char* const DESC_3SID_SECOND_RIGHT("SID 2 right volume when playing 3SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		inline constexpr const char* const OPT_3SID_THIRD_LEFT("SID 3: Left");
-		inline constexpr const char* const DESC_3SID_THIRD_LEFT("SID 3 left volume when playing 3SID tunes.\nDefault: 0.5\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-		inline constexpr const char* const OPT_3SID_THIRD_RIGHT("SID 3: Right");
-		inline constexpr const char* const DESC_3SID_THIRD_RIGHT("SID 3 right volume when playing 3SID tunes.\nDefault: 1.0\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
-
-		#pragma endregion
+		inline constexpr const char* const DESC_OUT_FXVIRTUALSTEREO_MULTISID("Governs whether the Virtual stereo applies to multi-SID tunes as well.\n- Enable to use the Virtual stereo with multi-SID tunes too (no hard-panning).\n- Disable to use the standard or tune-specified (PSIDv5) panning law (default). This will also eliminate any edge-case clipping/crackling.\n\nOngoing playback will stop if Instant seeking is enabled when changing this setting while multi-SID tune is playing.");
 
 		// Playback
 		inline constexpr const char* const CATEGORY_PLAYBACK_BEHAVIOR("Playback");
@@ -341,6 +310,9 @@ namespace Strings
 		inline constexpr const char* const ITEM_DRAGDROP_MODE_REPLACE("Always replace");
 		inline constexpr const char* const ITEM_DRAGDROP_MODE_ENQUEUE("Always enqueue");
 		inline constexpr const char* const ITEM_DRAGDROP_MODE_DISABLED("Disabled");
+
+		inline constexpr const char* const OPT_SKIP_PROBLEMATIC_OPL_TUNES("Disable OPL tunes support");
+		inline constexpr const char* const DESC_SKIP_PROBLEMATIC_OPL_TUNES("Allows you to avoid OPL tunes if you don't care about them.\nThis is a temporary measure until the OPL problems are fixed.");
 
 		// Visual
 		inline constexpr const char* const CATEGORY_VISUAL_BEHAVIOR("Visual");
@@ -407,16 +379,13 @@ namespace Strings
 		inline constexpr const char* const DESC_NTSC_C64_MODEL_MUS("Old MUS-format tunes were predominately created on NTSC C64 models and thus sound too slow on PAL models.\n\nNote: ongoing playback will stop when changing this setting.");
 
 		inline constexpr const char* const OPT_NOISE_LEVEL("Noise level");
-		inline constexpr const char* const DESC_NOISE_LEVEL("Background noise level (covers up the quantization noise, and makes the sound a bit more dirty and realistic).\n\nLevel: from 0 (no noise) to 8 (max noise). Default: 5.\nIf noise is disabled there will be audible quantization noise!\n\nNote: ongoing playback will stop when changing this setting.");
+		inline constexpr const char* const DESC_NOISE_LEVEL("Background noise level (covers up the quantization noise, and makes the sound a bit more dirty and realistic).\n\nLevel: from 1 (min noise) to 8 (max noise). Default: 5.\n\nNote: ongoing playback will stop when changing this setting.");
 
 		inline constexpr const char* const OPT_COMBINED_WAVEFORMS_STRENGTH("Combined waveforms strength");
 		inline constexpr const char* const DESC_COMBINED_WAVEFORMS_STRENGTH("Affects how harsh the SID chip sounds. Individual SID chips had different characteristics and there is no canonically \"correct\" setting.\n- Average: average waves (default)\n- Weak: thin waves\n- Strong: wide waves\n\nNote: ongoing playback will stop when changing this setting.");
 		inline constexpr const char* const ITEM_COMBINED_WAVEFORMS_STRENGTH_AVERAGE("Average");
 		inline constexpr const char* const ITEM_COMBINED_WAVEFORMS_STRENGTH_WEAK("Weak");
 		inline constexpr const char* const ITEM_COMBINED_WAVEFORMS_STRENGTH_STRONG("Strong");
-
-		inline constexpr const char* const OPT_STRONG_PS("Enable strong P+S (SID 6581)");
-		inline constexpr const char* const DESC_STRONG_PS("Set strong Pulse and Saw for 6581 model (default disabled).\n\nPrevents top-bit pulldown on Pulse + Sawtooth waveforms, matching louder chip revisions.\n\nNote: ongoing playback will stop when changing this setting.");
 
 		inline constexpr const char* const OPT_FILTER_CURVE_6581("Filter curve (SID 6581)");
 		inline constexpr const char* const OPT_FILTER_RANGE_6581("Filter range (SID 6581)");
@@ -467,9 +436,9 @@ namespace Strings
 
 	namespace About
 	{
-		inline constexpr const char* const DESCRIPTION("A GUI player for Commodore 64 SID music files based on libsidplayfp and wxWidgets");
-		inline constexpr const char* const DEVELOPER_LIBRARIES("This program uses the following Open Source libraries:");
-		inline constexpr const char* const HVSC("Check out the (unaffiliated) High Voltage SID Collection for SID tunes, Songlengths Database and more: https://www.hvsc.c64.org");
+		inline constexpr const char* const DESCRIPTION("A GUI player for Commodore 64 SID music files\nbased on libsidplayfp and wxWidgets");
+		inline constexpr const char* const DEVELOPER_LIBRARIES("Powered by:");
+		inline constexpr const char* const HVSC("Check out the High Voltage SID Collection (unaffiliated)\nfor tunes, Songlengths Database and more: hvsc.c64.org");
 		inline constexpr const char* const LICENSE("sidplaywx - A GUI player for Commodore 64 SID music files based on libsidplayfp and wxWidgets.\nCopyright (C) 2021-2026 Jasmin Rutic (bytespiller@gmail.com)\n\nThis program is free software: you can redistribute it and/or modify\nit under the terms of the GNU General Public License as published by\nthe Free Software Foundation, either version 3 of the License, or\n(at your option) any later version.\n\nThis program is distributed in the hope that it will be useful,\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\nGNU General Public License for more details.\n\nYou should have received a copy of the GNU General Public License\nalong with this program.  If not, see https://www.gnu.org/licenses/gpl-3.0.html");
 	}
 

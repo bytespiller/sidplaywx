@@ -48,7 +48,7 @@ void FramePlayer::UpdateUiState()
         _ui->btnPrevTrack->Enable(node != nullptr && _ui->treePlaylist->GetPrevSong(*node) != nullptr);
 
         // Other things to refresh regardless of the playback state
-        SetStatusText(wxString::Format("%s / %s", playback.GetCurrentTuneSpeedDescription(), playback.GetCurrentTuneSidDescription()), 1); // TODO
+        SetStatusText(wxString::Format("%s / %s", playback.GetCurrentTuneSpeedDescription(), playback.GetCurrentTuneChipsDescription()), 1); // TODO
     }
 
     const PlaybackController::State playbackState = playback.GetState();
@@ -82,7 +82,11 @@ void FramePlayer::UpdateUiState()
         case PlaybackController::State::Playing:
         {
             _ui->btnPlayPause->SetPause();
-            _ui->compositeSeekbar->ResetPlaybackPosition(GetEffectiveSongDuration(*_ui->treePlaylist->GetActiveSong()));
+
+            if (const PlaylistTreeModelNode* const activeSong = _ui->treePlaylist->GetActiveSong())
+            {
+                _ui->compositeSeekbar->ResetPlaybackPosition(GetEffectiveSongDuration(*activeSong));
+            }
             _ui->compositeSeekbar->UpdatePlaybackPosition(_app.GetPlaybackInfo().GetTime());
             _ui->compositeSeekbar->SetTaskbarProgressState(wxTASKBAR_BUTTON_NORMAL);
 

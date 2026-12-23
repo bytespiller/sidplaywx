@@ -85,6 +85,7 @@ FramePlayer::FramePlayer(const wxString& title, const wxPoint& pos, const wxSize
     SubscribeMe(_app.GetPlaybackSignalProvider(), SignalsPlaybackController::SIGNAL_PLAYBACK_SPEED_CHANGED, std::bind(&UpdateUiState, this));
     SubscribeMe(_app.GetPlaybackSignalProvider(), SignalsPlaybackController::SIGNAL_VOICE_TOGGLED, std::bind(&UpdateUiState, this));
     SubscribeMe(_app.GetPlaybackSignalProvider(), SignalsPlaybackController::SIGNAL_AUDIO_DEVICE_CHANGED, std::bind(&OnAudioDeviceChanged, this, std::placeholders::_1));
+    SubscribeMe(_app.GetPlaybackSignalProvider(), SignalsPlaybackController::SIGNAL_PLAYBACK_STOPPED, std::bind(&UpdateUiState, this)); // To cover playback force stopped from PlaybackController (e.g., ForceMonoMixing).
 
     SubscribeMe(*_ui->searchBar, UIElements::SignalsSearchBar::SIGNAL_FIND_NEXT, std::bind(&OnFindSong, this, UIElements::SignalsSearchBar::SIGNAL_FIND_NEXT));
     SubscribeMe(*_ui->searchBar, UIElements::SignalsSearchBar::SIGNAL_FIND_PREV, std::bind(&OnFindSong, this, UIElements::SignalsSearchBar::SIGNAL_FIND_PREV));
@@ -277,6 +278,27 @@ bool FramePlayer::TryRegisterMediaKeys(PassKey<FramePrefs>)
 void FramePlayer::UnregisterMediaKeys(PassKey<FramePrefs>)
 {
     UnregisterMediaKeys();
+}
+
+bool FramePlayer::TryPurgeProblematicOplFromPlaylist(PassKey<FramePrefs>)
+{
+    const PlaylistTreeModelNodePtrArray& __nodes = _ui->treePlaylist->GetSongs();
+    const int total = std::count_if(__nodes.cbegin(), __nodes.cend(), [](const PlaylistTreeModelNodePtr& node) { return node->oplProblematic; });
+
+    if (total > 0 && !_problematicOplTainted)
+    {
+        for (int i = 0; i < total; ++i)
+        {
+            const PlaylistTreeModelNodePtrArray& nodes = _ui->treePlaylist->GetSongs();
+            PlaylistTreeModelNode* const nodeToDelete = std::find_if(nodes.cbegin(), nodes.cend(), [](const PlaylistTreeModelNodePtr& node) { return node->oplProblematic; })->get();
+            _ui->treePlaylist->Remove(nodeToDelete);
+        }
+
+        wxMessageBox(wxString::Format("Removed %i OPL tunes from your playlist, future additions will be ignored.", total), Strings::FramePlayer::WINDOW_TITLE);
+        return true;
+    }
+
+    return total == 0;
 }
 
 void FramePlayer::TriggerPlayButton(PassKey<FrameEmuPresets>)
@@ -476,8 +498,17 @@ void FramePlayer::DeferredInit()
                 // Pre-select the song
                 if (targetItemNode != nullptr)
                 {
-                    TryPlayPlaylistItem(*targetItemNode);
-                    OnButtonStop();
+                    if (targetItemNode->oplProblematic)
+                    {
+                        // Just passively select to not lose the playlist position
+                        _ui->treePlaylist->EnsureVisible(*targetItemNode);
+                        _ui->treePlaylist->Select(*targetItemNode);
+                    }
+                    else
+                    {
+                        TryPlayPlaylistItem(*targetItemNode);
+                        OnButtonStop();
+                    }
                 }
             }
         }
@@ -716,7 +747,7 @@ void FramePlayer::OpenPrefsFrame()
         _frameEmuPresets->ExternalEnableApplyButton({});
     }
 
-    _framePrefs = new FramePrefs(this, Strings::Preferences::WINDOW_TITLE, wxDefaultPosition, DpiSize(480, 600), _app, *this);
+    _framePrefs = new FramePrefs(this, Strings::Preferences::WINDOW_TITLE, wxDefaultPosition, DpiSize(480, 600), _app, *this, _frameEmuPresets);
     _framePrefs->ShowModal(); // Reminder: this one gets Destroy()-ed, not Close()-d.
 
     if (_exitingApplication)
@@ -882,29 +913,43 @@ void FramePlayer::DisplayAboutBox()
     wxAboutDialogInfo aboutInfo;
     aboutInfo.SetName(Strings::FramePlayer::WINDOW_TITLE);
     aboutInfo.SetVersion(Strings::APP_VERSION_TAG); // Reminder: don't forget to increase.
-    aboutInfo.SetDescription(Strings::About::DESCRIPTION);
     aboutInfo.SetCopyright(L"(C) 2021-2026 Jasmin Rutić"); // Reminder: don't forget to bump the copyright year.
-    aboutInfo.SetWebSite("https://github.com/bytespiller/sidplaywx");
-
+    aboutInfo.SetWebSite("https://github.com/bytespiller/sidplaywx", "Project home: https://github.com/bytespiller/sidplaywx");
     aboutInfo.SetLicense(Strings::About::LICENSE);
 
-    aboutInfo.SetDevelopers(
-    {
+    wxString portAudioVersion(wxString(Pa_GetVersionInfo()->versionText));
+    portAudioVersion.Replace(", revision unknown", wxEmptyString);
+
+    aboutInfo.SetDescription(wxString(Strings::About::DESCRIPTION).Append
+    (
+        "\n\n" +
         // Preamble
         wxString::Format("%s\n", Strings::About::DEVELOPER_LIBRARIES) +
         // Third party libs
-        wxString::Format("%s %s (libresidfp %i.%i.%i)\n", _app.GetPlaybackInfo().GetEngineInfo().name(), _app.GetPlaybackInfo().GetEngineInfo().version(), LIBRESIDFP_VERSION_MAJ, LIBRESIDFP_VERSION_MIN, LIBRESIDFP_VERSION_LEV) + // libsidplayfp
-        wxString::Format("%s\n", Pa_GetVersionInfo()->versionText) + // PortAudio
+        wxString::Format("- %s %s (libresidfp %i.%i.%i)\n", _app.GetPlaybackInfo().GetEngineInfo().name(), _app.GetPlaybackInfo().GetEngineInfo().version(), LIBRESIDFP_VERSION_MAJ, LIBRESIDFP_VERSION_MIN, LIBRESIDFP_VERSION_LEV) + // libsidplayfp
+        wxString::Format("- %s\n", wxVERSION_STRING) + // wxWidgets
+        wxString::Format("- %s\n", portAudioVersion) + // PortAudio
     #ifdef __WXGTK__
-        "mpris_server.hpp (codeberg.org/chrg/mpris-server)\n" +
-        wxString::Format("sdbus-c++ %s\n", wxString(SDBUS_CPP_VERSION)) +
+        "- mpris_server.hpp (codeberg.org/chrg/mpris-server)\n" +
+        wxString::Format("- sdbus-c++ %s\n", wxString(SDBUS_CPP_VERSION)) +
     #endif
-        wxVERSION_STRING // wxWidgets
-    });
+        '\n' +
+        Strings::About::HVSC +
+#ifdef WIN32
+        '\n' // Newline to push the "Project home" URL away from the HVSC text block
+#else
+        wxEmptyString
+#endif
+    ));
 
-    aboutInfo.SetArtists({Strings::About::HVSC});
-
-#ifndef WIN32
+#ifdef WIN32
+    wxIconBundle icons("appicon", nullptr);
+    aboutInfo.SetIcon(wxBitmapBundle::FromBitmaps({
+        wxBitmap(icons.GetIcon(wxSize(64, 64))),   // 100% DPI
+        wxBitmap(icons.GetIcon(wxSize(128, 128))), // 200% DPI
+        wxBitmap(icons.GetIcon(wxSize(256, 256)))  // 400% DPI
+    }));
+#else
     aboutInfo.SetIcon(wxICON(sidplaywx_icon_64px));
 #endif
 

@@ -111,7 +111,8 @@ bool PlaybackController::TryInit(const SyncedPlaybackConfig& config)
         throw std::runtime_error("TryInit called more than once on the same PlaybackController instance."); // Instead you should destroy the failed instance, and TryInit a new one.
     }
 
-    _sidDecoder = std::make_unique<SidDecoder>();
+    const bool forceMonoMixing = (_sidDecoder) ? _sidDecoder->IsForcingMonoMixing() : false;
+    _sidDecoder = std::make_unique<SidDecoder>(forceMonoMixing);
 
     const bool sidInitSuccess = TryResetSidDecoder(config);
     const bool audioInitSuccess = TryResetAudioOutput(config.audioConfig, false);
@@ -143,7 +144,6 @@ PlaybackController::SwitchAudioDeviceResult PlaybackController::TrySwitchPlaybac
                                      (!Helpers::General::AreFloatsEqual(newConfig.filterConfig.filter8580Curve, _sidDecoder->GetFilterConfig().filter8580Curve)) ||
                                      (!Helpers::General::AreFloatsEqual(newConfig.filterConfig.waveOffset6581, _sidDecoder->GetFilterConfig().waveOffset6581)) ||
                                      (newConfig.filterConfig.enableOld6581caps != _sidDecoder->GetFilterConfig().enableOld6581caps) ||
-                                     (newConfig.filterConfig.enableStrongPS != _sidDecoder->GetFilterConfig().enableStrongPS) ||
                                      (newConfig.filterConfig.noiseLevel != _sidDecoder->GetFilterConfig().noiseLevel);
 
     const bool needResetAudioOutput = (needResetSidDecoder && _preRender != nullptr) || // -> Reset the prerender (in Instant Seeking mode) when the SID decoder gets reset since it'd hold an invalid reference to it then.
@@ -201,6 +201,8 @@ PlaybackController::PlaybackAttemptStatus PlaybackController::TryPlayFromBuffer(
 
     _activeTuneHolder = std::make_unique<TuneHolder>(filepathForUid, loadedBufferToAdopt);
     // Reminder: loadedBufferToAdopt var is now invalid
+
+    _sidDecoder->EnableAllVoicesAndFilters(); // Song changed, reset these things to enabled.
 
     const bool successInput = (_activeTuneHolder->bufferHolder->size[1] == 0)
         ? _sidDecoder->TryLoadSong(_activeTuneHolder->filepath.filename(), _activeTuneHolder->bufferHolder->buffer[0], _activeTuneHolder->bufferHolder->size[0], subsong)
@@ -306,6 +308,7 @@ void PlaybackController::Stop()
         }
 
         _state = State::Stopped;
+        EmitSignal(SignalsPlaybackController::SIGNAL_PLAYBACK_STOPPED);
     }
 }
 
@@ -424,8 +427,14 @@ double PlaybackController::GetPlaybackSpeedFactor() const
     return _playbackSpeedFactor;
 }
 
-void PlaybackController::SetVirtualStereo(unsigned int offsetMs, float sideVolumeFactor)
+void PlaybackController::SetVirtualStereo(unsigned int offsetMs, float sideVolumeFactor, bool stopPreRenderIfChanged)
 {
+    const bool mixingChanged = _sidDecoder->ForceMonoMixing(offsetMs > 0);
+    if (stopPreRenderIfChanged && mixingChanged && _preRender != nullptr)
+    {
+        Stop();
+    }
+
     _portAudioOutput->SetVirtualStereo(offsetMs, sideVolumeFactor);
 }
 
@@ -474,12 +483,17 @@ const SidInfo& PlaybackController::GetEngineInfo() const
     return _sidDecoder->GetEngineInfo();
 }
 
+bool PlaybackController::IsFmOplInstalled() const
+{
+    return _sidDecoder->IsFmOplInstalled();
+}
+
 std::string PlaybackController::GetCurrentTuneSpeedDescription() const
 {
     return _sidDecoder->GetEngineInfo().speedString();
 }
 
-SidConfig::sid_model_t PlaybackController::GetCurrentlyEffectiveSidModel() const
+SidConfig::sid_model_t PlaybackController::GetCurrentlyEffectiveSidModel(unsigned int sid) const
 {
     const SidConfig& cSidConfig = _sidDecoder->GetSidConfig();
     SidConfig::sid_model_t effectiveSidChipModel = cSidConfig.defaultSidModel;
@@ -487,7 +501,7 @@ SidConfig::sid_model_t PlaybackController::GetCurrentlyEffectiveSidModel() const
     if (IsValidSongLoaded() && !cSidConfig.forceSidModel)
     {
         const SidTuneInfo& tuneInfo = _sidDecoder->GetCurrentSongInfo();
-        switch (tuneInfo.sidModel(0))
+        switch (tuneInfo.sidModel(sid))
         {
             case SidTuneInfo::model_t::SIDMODEL_6581:
                 effectiveSidChipModel = SidConfig::sid_model_t::MOS6581;
@@ -508,12 +522,33 @@ SidConfig::sid_model_t PlaybackController::GetCurrentlyEffectiveSidModel() const
     return effectiveSidChipModel;
 }
 
-std::string PlaybackController::GetCurrentTuneSidDescription(bool includeEffective) const
+std::string PlaybackController::GetCurrentTuneChipsDescription(bool includeEffective) const
 {
     const SidTuneInfo& tuneInfo = _sidDecoder->GetCurrentSongInfo();
     std::string retString;
 
-    { // Indicate SID model used by the tune (single or multiple)
+    // Indicate OPL
+    if (tuneInfo.fmOpl())
+    {
+        switch (_sidDecoder->GetSidConfig().oplModel)
+        {
+            case SidConfig::opl_model_t::YM3526:
+                retString = "YM3526 (OPL)";
+                break;
+            case SidConfig::opl_model_t::YM3812:
+                retString = "YM3812 (OPL2)";
+                break;
+            default:
+                __builtin_trap(); // New one appeared, should update this switch case...
+                retString = "OPL";
+                break;
+        }
+
+        retString += " + ";
+    }
+
+    // Indicate SID model used by the tune (single or multiple)
+    {
         const int sidsNeeded = tuneInfo.sidChips();
 
         std::set<std::string> uniqueSidNames;
@@ -527,7 +562,7 @@ std::string PlaybackController::GetCurrentTuneSidDescription(bool includeEffecti
 
         if (multipleOfTheSame)
         {
-            retString = prefix + *uniqueSidNames.cbegin();
+            retString += prefix + *uniqueSidNames.cbegin();
         }
         else
         {
@@ -640,11 +675,6 @@ float PlaybackController::GetVolume() const
 void PlaybackController::SetVolume(float volume)
 {
     _portAudioOutput->SetVolume(volume);
-}
-
-void PlaybackController::SetChannelMatrix(const MultiSidChannelMatrix& matrix)
-{
-    _sidDecoder->SetChannelMatrix(matrix);
 }
 
 bool PlaybackController::ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable)

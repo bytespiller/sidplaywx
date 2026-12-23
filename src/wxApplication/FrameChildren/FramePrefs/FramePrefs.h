@@ -1,6 +1,6 @@
 /*
  * This file is part of sidplaywx, a GUI player for Commodore 64 SID music files.
- * Copyright (C) 2021-2025 Jasmin Rutic (bytespiller@gmail.com)
+ * Copyright (C) 2021-2026 Jasmin Rutic (bytespiller@gmail.com)
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,13 +30,14 @@
 #include <map>
 #include <memory>
 
+class FrameEmuPresets;
 class MyApp;
 
 class FramePrefs : public wxDialog
 {
 public:
     FramePrefs() = delete;
-    FramePrefs(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app, FramePlayer& framePlayer);
+    FramePrefs(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app, FramePlayer& framePlayer, FrameEmuPresets* frameEmuPresets);
 
 public:
     bool Destroy() override;
@@ -77,7 +78,6 @@ private:
     void FillPropertyGrid();
     FramePrefs::WrappedProp& GetWrappedProp(const wxPGProperty& property);
     void EnableOrDisableVirtualStereoProps();
-    void EnableOrDisableMultiSidVolumeMatrixProps();
 
 private:
     void OnPropertyGridChanging(wxPropertyGridEvent& evt);
@@ -87,11 +87,10 @@ private:
     void OnButtonOk(wxCommandEvent& evt);
     void OnButtonCancel(wxCommandEvent& evt);
 
-    void ImmediatelyRefreshChannelMatrix();
-
 private:
     MyApp& _app;
     FramePlayer& _framePlayer;
+    FrameEmuPresets* _frameEmuPresets;
     wxPanel* _panel;
     std::unique_ptr<FrameElements::ElementsPrefs> _ui;
     WrappedProps _wrappedProps;

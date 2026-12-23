@@ -19,10 +19,10 @@
 #include "ElementsEmuPresets.h"
 
 #include "CollapsiblePane.h"
-#include "Widgets/Checkbox.h"
 #include "Widgets/DoubleSlider.h"
 #include "Widgets/Dropdown.h"
 #include "Widgets/IntegerSlider.h"
+#include "../ScrolledPanel.h"
 #include "../../Config/AppSettings.h"
 #include "../../Config/UIStrings.h"
 
@@ -35,19 +35,6 @@ static constexpr int VERTICAL_SPACER = 10;
 
 namespace FrameElements
 {
-	class ScrolledPanel : public wxScrolled<wxPanel>
-	{
-	public:
-		using wxScrolled<wxPanel>::wxScrolled;
-
-	protected:
-		bool ShouldScrollToChildOnFocus(wxWindow* WXUNUSED(child)) override
-		{
-			// Only auto-scroll if Tab or arrow keys are actively navigating
-			return wxGetKeyState(WXK_TAB) || wxGetKeyState(WXK_UP) || wxGetKeyState(WXK_DOWN);
-		}
-	};
-
 	ElementsEmuPresets::ElementsEmuPresets(wxPanel& panel) :
 		_parentPanel(panel)
 	{
@@ -126,9 +113,6 @@ namespace FrameElements
 			wxPanel* const parent = collpane6581->GetContentPanel();
 			std::vector<std::unique_ptr<FilterWidgetBase>> widgets;
 
-			widgets.emplace_back(std::make_unique<Checkbox>(Settings::AppSettings::ID::StrongPS, Strings::Preferences::OPT_STRONG_PS, Strings::Preferences::DESC_STRONG_PS, parent));
-			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
-
 			widgets.emplace_back(std::make_unique<Dropdown>(Settings::AppSettings::ID::Old6581caps, Strings::Preferences::OPT_6581_CAPS, Strings::Preferences::DESC_6581_CAPS, parent,
 				wxArrayString
 				{
@@ -160,7 +144,13 @@ namespace FrameElements
 			widgets.emplace_back(std::make_unique<DoubleSlider>(Settings::AppSettings::ID::FilterCurve8580, Strings::Preferences::OPT_FILTER_CURVE_8580, Strings::Preferences::DESC_FILTER_CURVE, parent));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
-			widgets.emplace_back(std::make_unique<Checkbox>(Settings::AppSettings::ID::DigiBoost, Strings::Preferences::OPT_DIGIBOOST, Strings::Preferences::DESC_DIGIBOOST, parent));
+			widgets.emplace_back(std::make_unique<Dropdown>(Settings::AppSettings::ID::DigiBoost, Strings::Preferences::OPT_DIGIBOOST, Strings::Preferences::DESC_DIGIBOOST, parent,
+				wxArrayString
+				{
+					Strings::EmuPresets::COMMON_DISABLED,
+					Strings::EmuPresets::COMMON_ENALBED
+				}
+			));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
 			collpane8580->AdoptWidgets(widgets);

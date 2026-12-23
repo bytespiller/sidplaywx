@@ -21,7 +21,6 @@
 #include "PreRender.h"
 #include "PlaybackWrappers/Output/PortAudioOutput.h"
 #include "PlaybackWrappers/Input/SidDecoder/SidDecoder.h"
-#include "PlaybackWrappers/Input/SidDecoder/MultiSidChannelMatrix.h"
 #include "PlaybackWrappers/Input/SidDecoder/TuneUtil.h"
 #include "Util/RomUtil.h"
 #include "../Util/BufferHolder.h"
@@ -38,6 +37,7 @@ enum class SignalsPlaybackController
     SIGNAL_VOICE_TOGGLED,
     SIGNAL_AUDIO_DEVICE_CHANGED,
     SIGNAL_PLAYBACK_STATE_CHANGED,
+    SIGNAL_PLAYBACK_STOPPED
 };
 
 class PlaybackController : public SimpleSignalProvider<SignalsPlaybackController>
@@ -169,7 +169,7 @@ public:
     bool TrySetPlaybackSpeed(double factor);
     double GetPlaybackSpeedFactor() const;
 
-    void SetVirtualStereo(unsigned int offsetMs, float sideVolumeFactor);
+    void SetVirtualStereo(unsigned int offsetMs, float sideVolumeFactor, bool stopPreRenderIfChanged = true);
 
     int GetCurrentSubsong() const;
     int GetDefaultSubsong();
@@ -179,15 +179,16 @@ public:
     std::string GetCurrentTuneMusComments() const;
 
     std::string GetCurrentTuneSpeedDescription() const;
-    std::string GetCurrentTuneSidDescription(bool includeEffective = true) const;
+    std::string GetCurrentTuneChipsDescription(bool includeEffective = true) const;
     std::string GetCurrentTuneTypeDescription() const;
     std::filesystem::path GetCurrentTuneFilePath() const;
     const SidTuneInfo& GetCurrentTuneSidInfo() const;
     int GetCurrentTuneSidChipsRequired() const;
     const SidInfo& GetEngineInfo() const;
+    bool IsFmOplInstalled() const;
     bool IsValidSongLoaded() const;
 
-    SidConfig::sid_model_t GetCurrentlyEffectiveSidModel() const;
+    SidConfig::sid_model_t GetCurrentlyEffectiveSidModel(unsigned int sid = 0) const;
 
     TuneUtil::RomRequirement GetCurrentSongRomRequirement() const;
     bool IsRomLoaded(TuneUtil::RomRequirement requirement) const;
@@ -200,8 +201,6 @@ public:
 
     float GetVolume() const;
     void SetVolume(float volume);
-
-    void SetChannelMatrix(const MultiSidChannelMatrix& matrix);
 
     bool ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable);
     bool ToggleFilter(unsigned int sidNum, bool enable);

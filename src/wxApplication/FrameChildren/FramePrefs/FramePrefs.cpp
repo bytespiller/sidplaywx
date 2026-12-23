@@ -17,6 +17,8 @@
  */
 
 #include "FramePrefs.h"
+
+#include "../FrameEmuPresets/FrameEmuPresets.h"
 #include "../../MyApp.h"
 #include "../../Config/AppSettings.h"
 #include "../../Config/UIStrings.h"
@@ -25,9 +27,6 @@
 
 namespace
 {
-    constexpr double MIN_MULTISID_MATRIX = 0.0;
-    constexpr double MAX_MULTISID_MATRIX = 1.0;
-
     constexpr int MIN_DURATION = 0;
     constexpr int MAX_DURATION = 3600;
 
@@ -58,10 +57,11 @@ namespace
 
 static bool __destroyed = false;
 
-FramePrefs::FramePrefs(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app, FramePlayer& framePlayer)
+FramePrefs::FramePrefs(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app, FramePlayer& framePlayer, FrameEmuPresets* frameEmuPresets)
     : wxDialog(parent, wxID_ANY, title, pos, size, wxCAPTION | wxRESIZE_BORDER | wxSTAY_ON_TOP),
     _app(app),
-    _framePlayer(framePlayer)
+    _framePlayer(framePlayer),
+    _frameEmuPresets(frameEmuPresets)
 {
     __destroyed = false;
 
@@ -213,46 +213,6 @@ void FramePrefs::FillPropertyGrid()
         EnableOrDisableVirtualStereoProps();
     }
 
-    #pragma region Multi-SID volume/panning matrix
-
-    wxPropertyCategory* categoryPanMatrixMultiSid = new wxPropertyCategory(Strings::Preferences::CATEGORY_MULTISID_PANNING_MATRIX);
-    page->Append(categoryPanMatrixMultiSid);
-    categoryPanMatrixMultiSid->SetHelpString(Strings::Preferences::DESC_CATEGORY_MULTISID_PANNING_MATRIX);
-
-    // 2SID panning matrix
-    {
-        wxPGProperty* subCategoryPanMatrix2Sid = categoryPanMatrixMultiSid->AppendChild(new wxPropertyCategory(Strings::Preferences::CATEGORY_2SID_PANNING_MATRIX));
-        subCategoryPanMatrix2Sid->SetHelpString(Strings::Preferences::DESC_CATEGORY_2SID_PANNING_MATRIX);
-        {
-            AddWrappedPropChild(Settings::AppSettings::ID::PanMatrix_2Sid_FirstLeft, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_2SID_FIRST_LEFT), *subCategoryPanMatrix2Sid, Effective::Immediately, Strings::Preferences::DESC_2SID_FIRST_LEFT, MIN_MULTISID_MATRIX, MAX_MULTISID_MATRIX);
-            AddWrappedPropChild(Settings::AppSettings::ID::PanMatrix_2Sid_FirstRight, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_2SID_FIRST_RIGHT), *subCategoryPanMatrix2Sid, Effective::Immediately, Strings::Preferences::DESC_2SID_FIRST_RIGHT, MIN_MULTISID_MATRIX, MAX_MULTISID_MATRIX);
-
-            AddWrappedPropChild(Settings::AppSettings::ID::PanMatrix_2Sid_SecondLeft, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_2SID_SECOND_LEFT), *subCategoryPanMatrix2Sid, Effective::Immediately, Strings::Preferences::DESC_2SID_SECOND_LEFT, MIN_MULTISID_MATRIX, MAX_MULTISID_MATRIX);
-            AddWrappedPropChild(Settings::AppSettings::ID::PanMatrix_2Sid_SecondRight, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_2SID_SECOND_RIGHT), *subCategoryPanMatrix2Sid, Effective::Immediately, Strings::Preferences::DESC_2SID_SECOND_RIGHT, MIN_MULTISID_MATRIX, MAX_MULTISID_MATRIX);
-        }
-    }
-
-    // 3SID panning matrix
-    {
-        wxPGProperty* const subCategoryPanMatrix3Sid = categoryPanMatrixMultiSid->AppendChild(new wxPropertyCategory(Strings::Preferences::CATEGORY_3SID_PANNING_MATRIX));
-        subCategoryPanMatrix3Sid->SetHelpString(Strings::Preferences::DESC_CATEGORY_3SID_PANNING_MATRIX);
-        {
-            AddWrappedPropChild(Settings::AppSettings::ID::PanMatrix_3Sid_FirstLeft, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_3SID_FIRST_LEFT), *subCategoryPanMatrix3Sid, Effective::Immediately, Strings::Preferences::DESC_3SID_FIRST_LEFT, MIN_MULTISID_MATRIX, MAX_MULTISID_MATRIX);
-            AddWrappedPropChild(Settings::AppSettings::ID::PanMatrix_3Sid_FirstRight, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_3SID_FIRST_RIGHT), *subCategoryPanMatrix3Sid, Effective::Immediately, Strings::Preferences::DESC_3SID_FIRST_RIGHT, MIN_MULTISID_MATRIX, MAX_MULTISID_MATRIX);
-
-            AddWrappedPropChild(Settings::AppSettings::ID::PanMatrix_3Sid_SecondLeft, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_3SID_SECOND_LEFT), *subCategoryPanMatrix3Sid, Effective::Immediately, Strings::Preferences::DESC_3SID_SECOND_LEFT, MIN_MULTISID_MATRIX, MAX_MULTISID_MATRIX);
-            AddWrappedPropChild(Settings::AppSettings::ID::PanMatrix_3Sid_SecondRight, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_3SID_SECOND_RIGHT), *subCategoryPanMatrix3Sid, Effective::Immediately, Strings::Preferences::DESC_3SID_SECOND_RIGHT, MIN_MULTISID_MATRIX, MAX_MULTISID_MATRIX);
-
-            AddWrappedPropChild(Settings::AppSettings::ID::PanMatrix_3Sid_ThirdLeft, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_3SID_THIRD_LEFT), *subCategoryPanMatrix3Sid, Effective::Immediately, Strings::Preferences::DESC_3SID_THIRD_LEFT, MIN_MULTISID_MATRIX, MAX_MULTISID_MATRIX);
-            AddWrappedPropChild(Settings::AppSettings::ID::PanMatrix_3Sid_ThirdRight, TypeSerialized::Double, new wxFloatProperty(Strings::Preferences::OPT_3SID_THIRD_RIGHT), *subCategoryPanMatrix3Sid, Effective::Immediately, Strings::Preferences::DESC_3SID_THIRD_RIGHT, MIN_MULTISID_MATRIX, MAX_MULTISID_MATRIX);
-        }
-    }
-
-    page->Collapse(categoryPanMatrixMultiSid); // It's large, and not of interest most of the time to most users, so collapse it.
-    EnableOrDisableMultiSidVolumeMatrixProps(); // Enable/disable
-
-    #pragma endregion
-
     // Playback
     page->Append(new wxPropertyCategory(Strings::Preferences::CATEGORY_PLAYBACK_BEHAVIOR));
     {
@@ -281,6 +241,8 @@ void FramePrefs::FillPropertyGrid()
             const int selection = _app.currentSettings->GetOption(SettingId)->GetValueAsInt();
             prop->SetChoiceSelection(selection);
         }
+
+        AddWrappedPropToPage(Settings::AppSettings::ID::SkipProblematicOplTunes, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_SKIP_PROBLEMATIC_OPL_TUNES), *page, Effective::Immediately, Strings::Preferences::DESC_SKIP_PROBLEMATIC_OPL_TUNES);
     }
 
     // Visual
@@ -410,9 +372,6 @@ void FramePrefs::FillPropertyGrid()
             // Use NTSC for MUS & STR
             AddWrappedPropToPage(Settings::AppSettings::ID::UseNtscForMus, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_NTSC_C64_MODEL_MUS), *page, Effective::Immediately, Strings::Preferences::DESC_NTSC_C64_MODEL_MUS);
 
-            // Strong P+S (6581)
-            AddWrappedPropToPage(Settings::AppSettings::ID::StrongPS, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_STRONG_PS), *page, Effective::Immediately, Strings::Preferences::DESC_STRONG_PS);
-
             // Old 6581 caps (filter related)
             {
                 wxArrayString defaultCapsOptions;
@@ -512,7 +471,7 @@ void FramePrefs::OnPropertyGridChanging(wxPropertyGridEvent& evt)
             evt.SetValidationFailureBehavior(wxPGVFBFlags::Beep | wxPGVFBFlags::MarkCell);
             wxMessageBox(Strings::Error::MSG_ERR_ROM_KERNAL, Strings::FramePlayer::WINDOW_TITLE, wxICON_ERROR);
         }
-        else if (SidDecoder _tempSidDecoder; _tempSidDecoder.TrySetRoms(pendingValue, L"", L"").IsValidated(RomUtil::RomType::Kernal))
+        else if (SidDecoder _tempSidDecoder(true); _tempSidDecoder.TrySetRoms(pendingValue, L"", L"").IsValidated(RomUtil::RomType::Kernal))
         {
             wxMessageBox(_tempSidDecoder.GetEngineInfo().kernalDesc(), Strings::Preferences::TITLE_ROM_INFO, wxICON_INFORMATION);
         }
@@ -527,7 +486,7 @@ void FramePrefs::OnPropertyGridChanging(wxPropertyGridEvent& evt)
             evt.SetValidationFailureBehavior(wxPGVFBFlags::Beep | wxPGVFBFlags::MarkCell);
             wxMessageBox(Strings::Error::MSG_ERR_ROM_BASIC, Strings::FramePlayer::WINDOW_TITLE, wxICON_ERROR);
         }
-        else if (SidDecoder _tempSidDecoder; _tempSidDecoder.TrySetRoms(L"", pendingValue, L"").IsValidated(RomUtil::RomType::Basic))
+        else if (SidDecoder _tempSidDecoder(true); _tempSidDecoder.TrySetRoms(L"", pendingValue, L"").IsValidated(RomUtil::RomType::Basic))
         {
             wxMessageBox(_tempSidDecoder.GetEngineInfo().basicDesc(), Strings::Preferences::TITLE_ROM_INFO);
         }
@@ -542,7 +501,7 @@ void FramePrefs::OnPropertyGridChanging(wxPropertyGridEvent& evt)
             evt.SetValidationFailureBehavior(wxPGVFBFlags::Beep | wxPGVFBFlags::MarkCell);
             wxMessageBox(Strings::Error::MSG_ERR_ROM_CHARGEN, Strings::FramePlayer::WINDOW_TITLE, wxICON_ERROR);
         }
-        else if (SidDecoder _tempSidDecoder; _tempSidDecoder.TrySetRoms(L"", L"", pendingValue).IsValidated(RomUtil::RomType::Chargen))
+        else if (SidDecoder _tempSidDecoder(true); _tempSidDecoder.TrySetRoms(L"", L"", pendingValue).IsValidated(RomUtil::RomType::Chargen))
         {
             wxMessageBox(_tempSidDecoder.GetEngineInfo().chargenDesc(), Strings::Preferences::TITLE_ROM_INFO);
         }
@@ -558,7 +517,6 @@ void FramePrefs::OnPropertyGridChanged(wxPropertyGridEvent& evt)
     FindWindowById(wxID_APPLY, this)->Enable(true);
 
     EnableOrDisableVirtualStereoProps();
-    EnableOrDisableMultiSidVolumeMatrixProps();
 }
 
 void FramePrefs::OnButtonApply(wxCommandEvent& /*evt*/)
@@ -596,10 +554,6 @@ void FramePrefs::OnButtonApply(wxCommandEvent& /*evt*/)
                     else if (prop.first == Settings::AppSettings::ID::PreRenderEnabled)
                     {
                         _framePlayer.ForceStopPlayback({});
-                    }
-                    else if (prop.first == Settings::AppSettings::ID::OutChannels || prop.first == Settings::AppSettings::ID::VirtualStereoMultiSid)
-                    {
-                        ImmediatelyRefreshChannelMatrix();
                     }
                     else if (prop.first == Settings::AppSettings::ID::SongFallbackDuration)
                     {
@@ -642,6 +596,10 @@ void FramePrefs::OnButtonApply(wxCommandEvent& /*evt*/)
                             _framePlayer.UnregisterMediaKeys({});
                         }
                     }
+                    else if (prop.first == Settings::AppSettings::ID::SkipProblematicOplTunes)
+                    {
+                        requiresAppRestart = !_framePlayer.TryPurgeProblematicOplFromPlaylist({});
+                    }
 
                     break;
 
@@ -649,28 +607,6 @@ void FramePrefs::OnButtonApply(wxCommandEvent& /*evt*/)
                 {
                     const double propertyValueDouble = prop.second.property.GetValue().GetDouble();
                     option.UpdateValue(propertyValueDouble);
-
-                    const bool panningMatrixChanged =
-                    (
-                           // 2SID
-                           prop.first == Settings::AppSettings::ID::PanMatrix_2Sid_FirstLeft
-                        || prop.first == Settings::AppSettings::ID::PanMatrix_2Sid_FirstRight
-                        || prop.first == Settings::AppSettings::ID::PanMatrix_2Sid_SecondLeft
-                        || prop.first == Settings::AppSettings::ID::PanMatrix_2Sid_SecondRight
-                           // 3SID
-                        || prop.first == Settings::AppSettings::ID::PanMatrix_3Sid_FirstLeft
-                        || prop.first == Settings::AppSettings::ID::PanMatrix_3Sid_FirstRight
-                        || prop.first == Settings::AppSettings::ID::PanMatrix_3Sid_SecondLeft
-                        || prop.first == Settings::AppSettings::ID::PanMatrix_3Sid_SecondRight
-                        || prop.first == Settings::AppSettings::ID::PanMatrix_3Sid_ThirdLeft
-                        || prop.first == Settings::AppSettings::ID::PanMatrix_3Sid_ThirdRight
-                    );
-
-                    if (panningMatrixChanged)
-                    {
-                        ImmediatelyRefreshChannelMatrix();
-                    }
-
                     break;
                 }
 
@@ -728,6 +664,11 @@ void FramePrefs::OnButtonApply(wxCommandEvent& /*evt*/)
             {
                 wxMessageBox(Strings::Preferences::MSG_APP_RESTART_REQUIRED, Strings::Preferences::WINDOW_TITLE);
             }
+
+            if (_frameEmuPresets != nullptr)
+            {
+                _frameEmuPresets->ExternalResetPreset({});
+            }
         }
     }
 }
@@ -744,15 +685,6 @@ void FramePrefs::OnButtonOk(wxCommandEvent& evt)
 void FramePrefs::OnButtonCancel(wxCommandEvent& /*evt*/)
 {
     Destroy();
-}
-
-void FramePrefs::ImmediatelyRefreshChannelMatrix()
-{
-    if (_app.GetPlaybackInfo().GetCurrentTuneSidChipsRequired() > 1 && _app.currentSettings->GetOption(Settings::AppSettings::ID::PreRenderEnabled)->GetValueAsBool())
-    {
-        _framePlayer.ForceStopPlayback({}); // Discard the pre-render.
-    }
-    _app.RefreshChannelMatrix();
 }
 
 FramePrefs::WrappedProp& FramePrefs::GetWrappedProp(const wxPGProperty& property)
@@ -781,18 +713,4 @@ void FramePrefs::EnableOrDisableVirtualStereoProps()
     propChild1.Enable(enabled);
     propChild2.Enable(enabled);
     propChild3.Enable(enabled);
-}
-
-void FramePrefs::EnableOrDisableMultiSidVolumeMatrixProps()
-{
-    const wxPGProperty& propOutChannels = *_ui->propertyGrid->GetPropertyByName(Settings::AppSettings::ID::OutChannels);
-    const Settings::AppSettings::OutChannels mode = static_cast<Settings::AppSettings::OutChannels>(propOutChannels.GetValue().GetInteger());
-
-    const bool headphonesMode = _ui->propertyGrid->GetPropertyByName(Settings::AppSettings::ID::VirtualStereoMultiSid)->GetValue().GetBool();
-
-    const bool enabled =
-        mode != Settings::AppSettings::OutChannels::ForceMono &&
-        !(mode == Settings::AppSettings::OutChannels::VirtualStereo && headphonesMode);
-
-    _ui->propertyGrid->GetPropertyByLabel(Strings::Preferences::CATEGORY_MULTISID_PANNING_MATRIX)->Enable(enabled);
 }

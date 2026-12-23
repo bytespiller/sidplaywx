@@ -18,7 +18,6 @@
 
 #pragma once
 
-#include "MultiSidChannelMatrix.h"
 #include "SidMixer.h"
 #include "TuneUtil.h"
 #include "../../IBufferWriter.h"
@@ -74,14 +73,13 @@ public:
     struct FilterConfig
     {
         FilterConfig() = delete;
-        FilterConfig(SidConfig::sid_cw_t aCombinedWaveformsStrength, double aFilter6581Curve, double aFilter6581Range, double aFilter8580Curve, double aWaveOffset6581, SidConfig::sid_caps_t aEnableOld6581caps, bool aEnableStrongPS, int aNoiseLevel) :
+        FilterConfig(SidConfig::sid_cw_t aCombinedWaveformsStrength, double aFilter6581Curve, double aFilter6581Range, double aFilter8580Curve, double aWaveOffset6581, SidConfig::sid_caps_t aEnableOld6581caps, int aNoiseLevel) :
             combinedWaveformsStrength(aCombinedWaveformsStrength),
             filter6581Curve(aFilter6581Curve),
             filter6581Range(aFilter6581Range),
             filter8580Curve(aFilter8580Curve),
             waveOffset6581(aWaveOffset6581),
             enableOld6581caps(aEnableOld6581caps),
-            enableStrongPS(aEnableStrongPS),
             noiseLevel(aNoiseLevel)
         {
         }
@@ -92,7 +90,6 @@ public:
         const double filter8580Curve;
         const double waveOffset6581;
         const SidConfig::sid_caps_t enableOld6581caps;
-        const bool enableStrongPS;
         const int noiseLevel;
     };
 
@@ -100,7 +97,7 @@ public:
     using SidFiltersEnabledStatus = std::vector<bool>;
 
 public:
-    SidDecoder();
+    explicit SidDecoder(bool forceMonoMixing);
     SidDecoder(SidDecoder&) = delete;
     ~SidDecoder();
 
@@ -139,6 +136,7 @@ public:
     const SidTuneInfo& GetCurrentSongInfo() const;
     TuneUtil::RomRequirement GetCurrentSongRomRequirement() const;
     int GetCurrentTuneSidChipsRequired() const;
+    bool IsFmOplInstalled() const;
 
     // Calculates the MD5 hash of the current tune. Returns 0 if no tune is loaded.
     const char* CalcCurrentTuneMd5() const;
@@ -153,7 +151,11 @@ public:
     void ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable);
     void ToggleFilter(unsigned int sidNum, bool enable);
 
-    void SetChannelMatrix(const MultiSidChannelMatrix& matrix);
+    void EnableAllVoicesAndFilters();
+
+    /// @brief Returns true if calling this effected a change, false if no-op (e.g., want mono, already mono).
+    bool ForceMonoMixing(bool force = true);
+    bool IsForcingMonoMixing() const;
 
     void UnloadActiveTune();
 
@@ -163,12 +165,15 @@ private:
     // Applies the SidVoicesEnabledStatus and SidFiltersEnabledStatus to SIDs.
     void ApplyCanonicalVoiceAndFilterStates();
 
+    // Determines SID pans (OPL is taken into account downstream)
+    std::vector<SidTuneInfo::pan_t> DetermineSidPans() const;
+
 private:
     bool _useNtscForMus = false;
     bool _seeking = false;
     int _outChannels = 0;
+    bool _forceMonoMixing = false;
     std::unique_ptr<SidMixer> _mixer;
-    MultiSidChannelMatrix _channelMatrixCache;
     SidConfig _sidConfigCache;
     std::unique_ptr<FilterConfig> _filterConfigCache;
     SidVoicesEnabledStatus _sidVoicesEnabledStatus;
