@@ -913,29 +913,43 @@ void FramePlayer::DisplayAboutBox()
     wxAboutDialogInfo aboutInfo;
     aboutInfo.SetName(Strings::FramePlayer::WINDOW_TITLE);
     aboutInfo.SetVersion(Strings::APP_VERSION_TAG); // Reminder: don't forget to increase.
-    aboutInfo.SetDescription(Strings::About::DESCRIPTION);
     aboutInfo.SetCopyright(L"(C) 2021-2026 Jasmin Rutić"); // Reminder: don't forget to bump the copyright year.
-    aboutInfo.SetWebSite("https://github.com/bytespiller/sidplaywx");
-
+    aboutInfo.SetWebSite("https://github.com/bytespiller/sidplaywx", "Project home: https://github.com/bytespiller/sidplaywx");
     aboutInfo.SetLicense(Strings::About::LICENSE);
 
-    aboutInfo.SetDevelopers(
-    {
+    wxString portAudioVersion(wxString(Pa_GetVersionInfo()->versionText));
+    portAudioVersion.Replace(", revision unknown", wxEmptyString);
+
+    aboutInfo.SetDescription(wxString(Strings::About::DESCRIPTION).Append
+    (
+        "\n\n" +
         // Preamble
         wxString::Format("%s\n", Strings::About::DEVELOPER_LIBRARIES) +
         // Third party libs
-        wxString::Format("%s %s (libresidfp %i.%i.%i)\n", _app.GetPlaybackInfo().GetEngineInfo().name(), _app.GetPlaybackInfo().GetEngineInfo().version(), LIBRESIDFP_VERSION_MAJ, LIBRESIDFP_VERSION_MIN, LIBRESIDFP_VERSION_LEV) + // libsidplayfp
-        wxString::Format("%s\n", Pa_GetVersionInfo()->versionText) + // PortAudio
+        wxString::Format("- %s %s (libresidfp %i.%i.%i)\n", _app.GetPlaybackInfo().GetEngineInfo().name(), _app.GetPlaybackInfo().GetEngineInfo().version(), LIBRESIDFP_VERSION_MAJ, LIBRESIDFP_VERSION_MIN, LIBRESIDFP_VERSION_LEV) + // libsidplayfp
+        wxString::Format("- %s\n", wxVERSION_STRING) + // wxWidgets
+        wxString::Format("- %s\n", portAudioVersion) + // PortAudio
     #ifdef __WXGTK__
-        "mpris_server.hpp (codeberg.org/chrg/mpris-server)\n" +
-        wxString::Format("sdbus-c++ %s\n", wxString(SDBUS_CPP_VERSION)) +
+        "- mpris_server.hpp (codeberg.org/chrg/mpris-server)\n" +
+        wxString::Format("- sdbus-c++ %s\n", wxString(SDBUS_CPP_VERSION)) +
     #endif
-        wxVERSION_STRING // wxWidgets
-    });
+        '\n' +
+        Strings::About::HVSC +
+#ifdef WIN32
+        '\n' // Newline to push the "Project home" URL away from the HVSC text block
+#else
+        wxEmptyString
+#endif
+    ));
 
-    aboutInfo.SetArtists({Strings::About::HVSC});
-
-#ifndef WIN32
+#ifdef WIN32
+    wxIconBundle icons("appicon", nullptr);
+    aboutInfo.SetIcon(wxBitmapBundle::FromBitmaps({
+        wxBitmap(icons.GetIcon(wxSize(64, 64))),   // 100% DPI
+        wxBitmap(icons.GetIcon(wxSize(128, 128))), // 200% DPI
+        wxBitmap(icons.GetIcon(wxSize(256, 256)))  // 400% DPI
+    }));
+#else
     aboutInfo.SetIcon(wxICON(sidplaywx_icon_64px));
 #endif
 
