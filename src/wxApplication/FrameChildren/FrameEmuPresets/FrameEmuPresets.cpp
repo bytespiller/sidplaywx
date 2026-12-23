@@ -97,11 +97,14 @@ FrameEmuPresets::FrameEmuPresets(wxWindow* parent, const wxString& title, const 
 
     Bind(wxEVT_CHAR_HOOK, &OnCharHook, this);
 
-    _app.CallAfter([this]()
+    _app.CallAfter([this]() // Skip frames to allow widget events to fire (which call SetDirty themselves).
     {
-        SetDirty(DirtyFlag::Defaults);
-        _ui->btnApply->Enable(false);
-    }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
+        _app.CallAfter([this]()
+        {
+            SetDirty(DirtyFlag::Defaults);
+            _ui->btnApply->Enable(false);
+        });
+    });
 }
 
 bool FrameEmuPresets::Show(bool show)
@@ -370,11 +373,14 @@ void FrameEmuPresets::LoadPreset(const wxString& name)
     Apply();
 
     _activePresetName = name;
-    _app.CallAfter([this]()
+    _app.CallAfter([this]() // Skip frames to allow widget events to fire (which call SetDirty themselves).
     {
-        SetDirty(DirtyFlag::Loaded);
-        _ui->btnApply->Enable(false); // Auto-applied on load
-    }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
+        _app.CallAfter([this]()
+        {
+            SetDirty(DirtyFlag::Loaded);
+            _ui->btnApply->Enable(false); // Auto-applied on load
+        });
+    });
 }
 
 void FrameEmuPresets::ResetPreset()
@@ -389,11 +395,14 @@ void FrameEmuPresets::ResetPreset()
     Apply();
 
     _activePresetName = Strings::EmuPresets::SAVE_PROMPT_DEFAULT_NAME;
-    _app.CallAfter([this]()
+    _app.CallAfter([this]() // Skip frames to allow widget events to fire (which call SetDirty themselves).
     {
-        SetDirty(DirtyFlag::Defaults);
-        _ui->btnApply->Enable(false);
-    }); // Skip frame to allow widget events to fire (which call SetDirty themselves).
+        _app.CallAfter([this]()
+        {
+            SetDirty(DirtyFlag::Defaults);
+            _ui->btnApply->Enable(false);
+        });
+    });
 }
 
 void FrameEmuPresets::SetDirty(DirtyFlag flag)
