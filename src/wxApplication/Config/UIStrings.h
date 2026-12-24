@@ -224,7 +224,7 @@ namespace Strings
 		inline constexpr const char* const TUNE_ADDR_PLAY("Play address");
 		inline constexpr const char* const TUNE_SIZE("Size data / file");
 		inline constexpr const char* const TUNE_SUBSONG("Song (default)");
-		inline constexpr const char* const TUNE_MODEL_CHIPS("Sound chips");
+		inline constexpr const char* const TUNE_MODEL_CHIPS("Sound chip(s)");
 
 		inline constexpr const char* const TUNE_SID_INFO_ID("SID %i address");
 
