@@ -372,6 +372,9 @@ void FramePrefs::FillPropertyGrid()
             // Use NTSC for MUS & STR
             AddWrappedPropToPage(Settings::AppSettings::ID::UseNtscForMus, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_NTSC_C64_MODEL_MUS), *page, Effective::Immediately, Strings::Preferences::DESC_NTSC_C64_MODEL_MUS);
 
+            // Zero XY registers
+            AddWrappedPropToPage(Settings::AppSettings::ID::ZeroXY, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_ZERO_XY), *page, Effective::Immediately, Strings::Preferences::DESC_ZERO_XY);
+
             // Old 6581 caps (filter related)
             {
                 wxArrayString defaultCapsOptions;

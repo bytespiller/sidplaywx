@@ -63,6 +63,7 @@ namespace Settings
 			static constexpr const char* const DefaultC64Model = "DefaultC64Model";
 			static constexpr const char* const DefaultSidModel = "DefaultSidModel";
 			static constexpr const char* const UseNtscForMus = "UseNtscForMus";
+			static constexpr const char* const ZeroXY = "ZeroXY";
 			static constexpr const char* const NoiseLevel = "NoiseLevel";
 
 			static constexpr const char* const FilterCurve6581 = "FilterCurve6581";
@@ -213,6 +214,7 @@ namespace Settings
 				DefaultOption(ID::DefaultSidModel, static_cast<int>(DefaultSidModel::Prefer_MOS6581)),
 				DefaultOption(ID::CombinedWaveformsStrength, static_cast<int>(CombinedWaveformsStrength::AVERAGE)),
 				DefaultOption(ID::UseNtscForMus, true),
+				DefaultOption(ID::ZeroXY, true),
 				DefaultOption(ID::NoiseLevel, 5),
 
 				DefaultOption(ID::FilterCurve6581, 0.5),
