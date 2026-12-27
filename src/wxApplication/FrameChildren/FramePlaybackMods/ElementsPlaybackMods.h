@@ -38,6 +38,7 @@ namespace FrameElements
 
 	struct SidChipToggles
 	{
+		wxStaticText* caption = nullptr;
 		wxBoxSizer* mainSizer = nullptr;
 		wxStaticLine* leftDivider = nullptr;
 

@@ -113,9 +113,9 @@ namespace FrameElements
 			sizerScrollChips->Add(toggles.mainSizer, 1, wxEXPAND);
 
 			// Column header
-			wxStaticText* lblSidTitle = new wxStaticText(_sidScrollPanel, wxID_ANY, wxString::Format("%s %u", Strings::PlaybackMods::SID_TITLE, sidIndex + 1));
-			lblSidTitle->SetFont(lblSidTitle->GetFont().MakeBold());
-			toggles.mainSizer->Add(lblSidTitle, 0, wxBOTTOM, BOX_BORDER_SIZE);
+			toggles.caption = new wxStaticText(_sidScrollPanel, wxID_ANY, wxString::Format("%s %u", Strings::PlaybackMods::SID_TITLE, sidIndex + 1));
+			toggles.caption->SetFont(toggles.caption->GetFont().MakeBold());
+			toggles.mainSizer->Add(toggles.caption, 0, wxBOTTOM, BOX_BORDER_SIZE);
 
 			toggles.chkVoice1 = NewVoiceCheckBox(*_sidScrollPanel, *toggles.mainSizer, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 1), sidIndex, Toggle::VOICE1);
 			toggles.chkVoice2 = NewVoiceCheckBox(*_sidScrollPanel, *toggles.mainSizer, wxString::Format("%s %i", Strings::PlaybackMods::SID_VOICE, 2), sidIndex, Toggle::VOICE2);

@@ -23,6 +23,22 @@
 
 using VoiceCheckBoxData = FrameElements::ElementsPlaybackMods::VoiceCheckBoxData;
 
+namespace
+{
+    wxString SidModelToString(SidConfig::sid_model_t model)
+    {
+        switch (model)
+        {
+            case SidConfig::sid_model_t::MOS6581:
+                return "6581";
+            case SidConfig::sid_model_t::MOS8580:
+                return "8580";
+            default:
+                return "???";
+        }
+    }
+}
+
 FramePlaybackMods::FramePlaybackMods(wxWindow* parent, const wxString& title, const wxPoint& pos, const wxSize& size, MyApp& app)
     : wxDialog(parent, wxID_ANY, title, pos, size, wxDEFAULT_DIALOG_STYLE | wxRESIZE_BORDER | wxSTAY_ON_TOP),
     _app(app)
@@ -102,6 +118,16 @@ void FramePlaybackMods::UpdateUiState()
     _ui->oplToggle.chkOplChip->SetValue(!playback.IsOplMuted());
     _ui->oplToggle.chkOplChip->Enable(changeable && playback.IsFmOplInstalled());
     _ui->oplToggle.chkOplChip->SetLabelText(playback.GetCurrentTuneOplModelString(true));
+
+    // Indicate effective SID chip in captions
+    {
+        int sidNum = 0;
+        for (FrameElements::SidChipToggles& toggles : _ui->sidChips)
+        {
+            toggles.caption->SetLabelText(wxString::Format("SID %i: %s", sidNum + 1, SidModelToString(playback.GetCurrentlyEffectiveSidModel(sidNum))));
+            ++sidNum;
+        }
+    }
 
     // Voice 1, 2, 3 checboxes (for each SID)
     const int sidChipsRequired = playback.GetCurrentTuneSidChipsRequired();
