@@ -28,10 +28,11 @@
 SidMixer::SidMixer(sidplayfp& sidEngine, unsigned int outChannels, const std::vector<SidTuneInfo::pan_t>& sidPans) :
 	_sidEngine(sidEngine),
 	_numChips(_sidEngine.installedSIDs() + static_cast<int>(_sidEngine.installedOpl())),
-	_outChannels(outChannels)
+	_outChannels(outChannels),
+	_hasOpl(_sidEngine.installedOpl())
 {
 	_sidEngine.buffers(_chipsBuffers);
-	if (_sidEngine.installedOpl())
+	if (_hasOpl)
 	{
 		_chipsBuffers[_numChips - 1] = _sidEngine.oplBuffer();
 	}
@@ -52,6 +53,8 @@ void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
 		_volumeFactor[1].load(std::memory_order_relaxed)
 	};
 
+	const bool needMuteOpl = _hasOpl && _muteOpl.load(std::memory_order_relaxed);
+
 	// Fill buffer
 	short* const out = static_cast<short*>(buffer);
 	const unsigned long capacity = framesPerBuffer * _outChannels;
@@ -69,6 +72,11 @@ void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
 
 				for (unsigned int chip = 0; chip < _numChips; ++chip)
 				{
+					if (needMuteOpl && chip + 1 == _numChips) [[unlikely]]
+					{
+						break;
+					}
+
 					const float panning = localMatrix[chip][channel];
 					tmp += std::lrintf(_chipsBuffers[chip][_samplesPos] * localVol[channel] * panning);
 				}
@@ -163,6 +171,11 @@ void SidMixer::ApplyChannelMatrix(std::vector<SidTuneInfo::pan_t> pans)
 	// Gain
 	_volumeFactor[0].store((totalL > 0) ? (1.0f / std::sqrt(static_cast<float>(totalL))) : 1.0f, std::memory_order_relaxed);
 	_volumeFactor[1].store((totalR > 0) ? (1.0f / std::sqrt(static_cast<float>(totalR))) : 1.0f, std::memory_order_relaxed);
+}
+
+void SidMixer::MuteOpl(bool mute)
+{
+	_muteOpl = mute;
 }
 
 bool SidMixer::IsChannelMatrixMono() const

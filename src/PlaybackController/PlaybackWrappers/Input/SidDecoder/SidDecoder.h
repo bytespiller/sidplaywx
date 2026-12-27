@@ -150,8 +150,12 @@ public:
     const FilterConfig& GetFilterConfig() const;
 
     void SeekTo(uint_least32_t timeMs, const SeekStatusCallback& callback);
+
     void ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable);
     void ToggleFilter(unsigned int sidNum, bool enable);
+
+    void MuteOpl(bool mute = true);
+	bool IsOplMuted() const;
 
     void EnableAllVoicesAndFilters();
 
@@ -180,6 +184,7 @@ private:
     std::unique_ptr<FilterConfig> _filterConfigCache;
     SidVoicesEnabledStatus _sidVoicesEnabledStatus;
     SidFiltersEnabledStatus _sidFiltersEnabledStatus;
+    bool _muteOpl;
     sidplayfp _sidEngine;
     std::unique_ptr<SidTuneEx> _tune;
     ReSIDfpBuilder _rs;

@@ -29,6 +29,13 @@ class wxStaticLine;
 
 namespace FrameElements
 {
+	struct OplChipToggle
+	{
+		wxBoxSizer* mainSizer = nullptr;
+		wxStaticLine* rightDivider = nullptr;
+		wxCheckBox* chkOplChip = nullptr;
+	};
+
 	struct SidChipToggles
 	{
 		wxBoxSizer* mainSizer = nullptr;
@@ -75,7 +82,7 @@ namespace FrameElements
 		std::vector<wxCheckBox*> GetDigiCheckBoxes();
 		std::vector<wxCheckBox*> GetFilterCheckBoxes();
 
-		void RefreshVisibleSids(unsigned int count);
+		void RefreshVisibleChips(bool oplUsed, unsigned int sidsUsed);
 
 	private: // Event handlers
 		void OnVoiceCheckboxContextMenuOpen(wxContextMenuEvent& evt);
@@ -85,6 +92,7 @@ namespace FrameElements
 		void OnSliderPlaybackSpeedResetClick(wxCommandEvent& evt);
 
 	public:
+		OplChipToggle oplToggle;
 		std::array<SidChipToggles, 15> sidChips{};
 		wxStaticText* labelVoicesControlTip;
 		wxStaticText* labelPreRenderActive;

@@ -179,6 +179,7 @@ public:
     std::string GetCurrentTuneMusComments() const;
 
     std::string GetCurrentTuneSpeedDescription() const;
+    std::string GetCurrentTuneOplModelString(bool includeEffective = true) const;
     std::string GetCurrentTuneChipsDescription(bool includeEffective = true) const;
     std::string GetCurrentTuneTypeDescription() const;
     std::filesystem::path GetCurrentTuneFilePath() const;
@@ -202,9 +203,11 @@ public:
     float GetVolume() const;
     void SetVolume(float volume);
 
+    void MuteOpl(bool mute = true);
     bool ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable);
     bool ToggleFilter(unsigned int sidNum, bool enable);
 
+    bool IsOplMuted() const;
     bool IsVoiceEnabled(unsigned int sidNum, unsigned int voice) const;
     bool IsFilterEnabled(unsigned int sidNum) const;
 

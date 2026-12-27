@@ -43,6 +43,7 @@ public:
 public:
 	void FillBuffer(void* buffer, unsigned long framesPerBuffer);
 	void ApplyChannelMatrix(std::vector<SidTuneInfo::pan_t> pans);
+	void MuteOpl(bool mute = true);
 	bool IsChannelMatrixMono() const;
 
 private:
@@ -50,10 +51,13 @@ private:
 
 	const unsigned int _numChips = 0;
 	const unsigned int _outChannels = 0;
+	const bool _hasOpl;
 	short* _chipsBuffers[SidConst::MAX_CHIPS]{};
 
 	int _samplesPos = 0;
 	int _samplesLen = 0;
+
+	std::atomic<bool> _muteOpl = false;
 
 	// Per-chip stereo panning weights: [chip][channel]
 	std::array<std::array<std::atomic<float>, 2>, SidConst::MAX_CHIPS> _channelMatrix{};

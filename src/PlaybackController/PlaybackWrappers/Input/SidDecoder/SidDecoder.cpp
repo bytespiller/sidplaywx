@@ -129,6 +129,7 @@ bool SidDecoder::TryFillBuffer(void* buffer, unsigned long framesPerBuffer)
     if (_mixer == nullptr)
     {
         _mixer = std::make_unique<SidMixer>(_sidEngine, _outChannels, DetermineSidPans());
+        _mixer->MuteOpl(_muteOpl);
     }
 
     _mixer->FillBuffer(buffer, framesPerBuffer);
@@ -459,8 +460,25 @@ void SidDecoder::ToggleFilter(unsigned int sidNum, bool enable)
     }
 }
 
+void SidDecoder::MuteOpl(bool mute)
+{
+    _muteOpl = mute;
+    if (_mixer)
+    {
+        _mixer->MuteOpl(mute);
+    }
+}
+
+bool SidDecoder::IsOplMuted() const
+{
+    return _muteOpl;
+}
+
 void SidDecoder::EnableAllVoicesAndFilters()
 {
+    // Unmute OPL
+    _muteOpl = false;
+
     // Reset the voices enabled status (fourth "voice" is digi samples, added in libsidplayfp v2.10.0)
     _sidVoicesEnabledStatus.assign(SidConst::MAX_CHIPS, {true, true, true, true});
 

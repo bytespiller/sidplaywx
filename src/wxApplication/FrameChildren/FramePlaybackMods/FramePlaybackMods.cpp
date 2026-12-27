@@ -36,6 +36,13 @@ FramePlaybackMods::FramePlaybackMods(wxWindow* parent, const wxString& title, co
     UpdateUiState();
 
     // *** Bindings ***
+
+    // OPL toggle
+    _ui->oplToggle.chkOplChip->Bind(wxEVT_CHECKBOX, [this](wxCommandEvent& /*evt*/)
+    {
+        _app.MuteOpl(!_ui->oplToggle.chkOplChip->GetValue());
+    });
+
     // Voices toggle
     for (wxCheckBox* const chkBox : _ui->GetVoiceCheckBoxes())
     {
@@ -90,9 +97,14 @@ void FramePlaybackMods::UpdateUiState()
     _ui->labelVoicesControlTip->Show(!_ui->labelPreRenderActive->IsShown());
 
     const PlaybackController& playback = _app.GetPlaybackInfo();
-    const int sidChipsRequired = playback.GetCurrentTuneSidChipsRequired();
+
+    // OPL chip
+    _ui->oplToggle.chkOplChip->SetValue(!playback.IsOplMuted());
+    _ui->oplToggle.chkOplChip->Enable(changeable && playback.IsFmOplInstalled());
+    _ui->oplToggle.chkOplChip->SetLabelText(playback.GetCurrentTuneOplModelString(true));
 
     // Voice 1, 2, 3 checboxes (for each SID)
+    const int sidChipsRequired = playback.GetCurrentTuneSidChipsRequired();
     for (wxCheckBox* chkBox : _ui->GetVoiceCheckBoxes())
     {
         const VoiceCheckBoxData* const data = dynamic_cast<VoiceCheckBoxData*>(chkBox->GetRefData());
@@ -120,7 +132,7 @@ void FramePlaybackMods::UpdateUiState()
     }
 
     // Other
-    _ui->RefreshVisibleSids(sidChipsRequired);
+    _ui->RefreshVisibleChips(playback.IsFmOplInstalled(), sidChipsRequired);
     _ui->sliderPlaybackSpeed->SetValue(playback.GetPlaybackSpeedFactor() * 100);
 }
 

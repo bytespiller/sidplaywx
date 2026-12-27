@@ -419,6 +419,11 @@ void MyApp::SetPlaybackSpeed(double factor)
     _playback->TrySetPlaybackSpeed(factor);
 }
 
+void MyApp::MuteOpl(bool mute)
+{
+    _playback->MuteOpl(mute);
+}
+
 void MyApp::ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable)
 {
     _playback->ToggleVoice(sidNum, voice, enable);

@@ -523,6 +523,21 @@ SidConfig::sid_model_t PlaybackController::GetCurrentlyEffectiveSidModel(unsigne
     return effectiveSidChipModel;
 }
 
+std::string PlaybackController::GetCurrentTuneOplModelString(bool includeEffective) const
+{
+    // TODO: includeEffective (need override option in Prefs & EmuPresets)
+    switch (_sidDecoder->GetSidConfig().oplModel)
+    {
+        case SidConfig::opl_model_t::YM3526:
+            return "YM3526 (OPL)";
+        case SidConfig::opl_model_t::YM3812:
+            return "YM3812 (OPL2)";
+        default:
+            __builtin_trap(); // New one appeared, should update this switch case...
+            return "OPL";
+    }
+}
+
 std::string PlaybackController::GetCurrentTuneChipsDescription(bool includeEffective) const
 {
     const SidTuneInfo& tuneInfo = _sidDecoder->GetCurrentSongInfo();
@@ -531,21 +546,7 @@ std::string PlaybackController::GetCurrentTuneChipsDescription(bool includeEffec
     // Indicate OPL
     if (tuneInfo.fmOpl())
     {
-        switch (_sidDecoder->GetSidConfig().oplModel)
-        {
-            case SidConfig::opl_model_t::YM3526:
-                retString = "YM3526 (OPL)";
-                break;
-            case SidConfig::opl_model_t::YM3812:
-                retString = "YM3812 (OPL2)";
-                break;
-            default:
-                __builtin_trap(); // New one appeared, should update this switch case...
-                retString = "OPL";
-                break;
-        }
-
-        retString += " + ";
+        retString = GetCurrentTuneOplModelString(includeEffective) + " + ";
     }
 
     // Indicate SID model used by the tune (single or multiple)
@@ -678,6 +679,11 @@ void PlaybackController::SetVolume(float volume)
     _portAudioOutput->SetVolume(volume);
 }
 
+void PlaybackController::MuteOpl(bool mute)
+{
+    _sidDecoder->MuteOpl(mute);
+}
+
 bool PlaybackController::ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable)
 {
     if (IsValidSongLoaded())
@@ -706,6 +712,11 @@ bool PlaybackController::ToggleFilter(unsigned int sidNum, bool enable)
     }
 
     return false;
+}
+
+bool PlaybackController::IsOplMuted() const
+{
+    return _sidDecoder->IsOplMuted();
 }
 
 bool PlaybackController::IsVoiceEnabled(unsigned int sidNum, unsigned int voice) const

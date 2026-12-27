@@ -68,15 +68,33 @@ namespace FrameElements
 	ElementsPlaybackMods::ElementsPlaybackMods(wxPanel& panel) :
 		_parentPanel(panel)
 	{
-	    wxBoxSizer* sizerParent = new wxBoxSizer(wxVERTICAL);
-	    wxStaticBoxSizer* sizerChannels = new wxStaticBoxSizer(wxVERTICAL, &_parentPanel, Strings::PlaybackMods::SID_VOICES_TITLE);
+	    wxBoxSizer* const sizerParent = new wxBoxSizer(wxVERTICAL);
+	    wxStaticBoxSizer* const sizerChannels = new wxStaticBoxSizer(wxVERTICAL, &_parentPanel, Strings::PlaybackMods::SID_VOICES_TITLE);
 	    sizerParent->Add(sizerChannels, 1, wxEXPAND, 0);
 
 		// Scrolled container inside the outer SID Voices static box
 		_sidScrollPanel = new ScrolledPanel(sizerChannels->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxDefaultSize, wxHSCROLL);
 		sizerChannels->Add(_sidScrollPanel, 1, wxEXPAND | wxALL, BOX_BORDER_SIZE);
 
-		wxBoxSizer* sizerScrollChips = new wxBoxSizer(wxHORIZONTAL);
+		wxBoxSizer* const sizerScrollChips = new wxBoxSizer(wxHORIZONTAL);
+
+		// Create OPL toggle block
+		{
+			oplToggle.mainSizer = new wxBoxSizer(wxVERTICAL);
+			sizerScrollChips->Add(oplToggle.mainSizer, 1, wxEXPAND);
+
+			// Column header
+			wxStaticText* const lblTitle = new wxStaticText(_sidScrollPanel, wxID_ANY, "FM OPL");
+			lblTitle->SetFont(lblTitle->GetFont().MakeBold());
+			oplToggle.mainSizer->Add(lblTitle, 0, wxBOTTOM, BOX_BORDER_SIZE);
+
+			oplToggle.chkOplChip = new wxCheckBox(_sidScrollPanel, wxID_ANY, "FM OPL");
+	    	oplToggle.mainSizer->Add(oplToggle.chkOplChip, 0, wxEXPAND, 0);
+
+			// Single vertical divider (right)
+			oplToggle.rightDivider = new wxStaticLine(_sidScrollPanel, wxID_ANY, wxDefaultPosition, wxDefaultSize, wxLI_VERTICAL);
+			sizerScrollChips->Add(oplToggle.rightDivider, 0, wxEXPAND | wxLEFT | wxRIGHT, BOX_BORDER_SIZE);
+		}
 
 		// Create SIDs toggles blocks
 		for (std::size_t i = 0; i < sidChips.size(); ++i)
@@ -94,7 +112,7 @@ namespace FrameElements
 			toggles.mainSizer = new wxBoxSizer(wxVERTICAL);
 			sizerScrollChips->Add(toggles.mainSizer, 1, wxEXPAND);
 
-			// Column header replacing the old wxStaticBoxSizer title
+			// Column header
 			wxStaticText* lblSidTitle = new wxStaticText(_sidScrollPanel, wxID_ANY, wxString::Format("%s %u", Strings::PlaybackMods::SID_TITLE, sidIndex + 1));
 			lblSidTitle->SetFont(lblSidTitle->GetFont().MakeBold());
 			toggles.mainSizer->Add(lblSidTitle, 0, wxBOTTOM, BOX_BORDER_SIZE);
@@ -157,11 +175,16 @@ namespace FrameElements
 		sliderPlaybackSpeed->Bind(wxEVT_CONTEXT_MENU, &OnSliderPlaybackSpeedContextMenuOpen, this);
 	}
 
-	void ElementsPlaybackMods::RefreshVisibleSids(unsigned int count)
+	void ElementsPlaybackMods::RefreshVisibleChips(bool oplUsed, unsigned int sidsUsed)
 	{
+		{
+			oplToggle.mainSizer->ShowItems(oplUsed);
+			oplToggle.rightDivider->Show(oplUsed);
+		}
+
 		for (std::size_t i = 0; i < sidChips.size(); ++i)
 		{
-			const bool isVisible = (i < count);
+			const bool isVisible = (i < sidsUsed);
 
 			if (sidChips[i].leftDivider != nullptr)
 			{

@@ -63,6 +63,7 @@ public:
 
     void SetPlaybackSpeed(double factor);
 
+    void MuteOpl(bool mute = true);
     void ToggleVoice(unsigned int sidNum, unsigned int voice, bool enable);
     void ToggleFilter(unsigned int sidNum, bool enable);
 
