@@ -110,7 +110,7 @@ namespace
         return buffer;
     }
 
-    constexpr unsigned int LIBSIDPLAYFP_SEEK_CYCLES = 20000; // Roughly 20ms. For seeking, greater value is marginally better for speed. This particular max value is hardcoded in the lib itself.
+    constexpr unsigned int LIBSIDPLAYFP_SEEK_CYCLES = 13000; // Roughly 13ms. For seeking, greater value is marginally better for speed. 20k max value is hardcoded in the lib itself, but a smaller one must be used to avoid crash.
 }
 
 SidDecoder::SidDecoder(bool forceMonoMixing) :

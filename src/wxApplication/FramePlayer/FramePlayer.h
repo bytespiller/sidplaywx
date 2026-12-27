@@ -86,9 +86,6 @@ public:
     bool TryRegisterMediaKeys(PassKey<FramePrefs>);
     void UnregisterMediaKeys(PassKey<FramePrefs>);
 
-    /// @brief Returns false if change requires app restart.
-    bool TryPurgeProblematicOplFromPlaylist(PassKey<FramePrefs>);
-
     void TriggerPlayButton(PassKey<FrameEmuPresets>);
 
 private:
@@ -248,7 +245,6 @@ private:
 private:
     bool _initialized = false;
     bool _exitingApplication = false;
-    bool _problematicOplTainted = false; // TODO: remove me
 
     MyApp& _app;
     wxPanel* _panel;

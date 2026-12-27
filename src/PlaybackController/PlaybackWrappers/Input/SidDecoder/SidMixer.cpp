@@ -74,7 +74,6 @@ void SidMixer::FillBuffer(void* buffer, unsigned long framesPerBuffer)
 				}
 
 				out[written++] = static_cast<short>(std::clamp<int_least32_t>(tmp, SHRT_MIN, SHRT_MAX));
-
 			}
 
 			if (written == capacity) [[unlikely]]

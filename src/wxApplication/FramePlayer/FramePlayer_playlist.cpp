@@ -106,7 +106,6 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
         Update();
     }
 
-    const bool skipProblematicOpl = _app.currentSettings->GetOption(Settings::AppSettings::ID::SkipProblematicOplTunes)->GetValueAsBool();
     const bool enabledShortSongSkip = _app.currentSettings->GetOption(Settings::AppSettings::ID::SkipShorter)->GetValueAsInt() > 0;
     bool shouldAutoPlay = (autoPlayFirstImmediately) ? _app.currentSettings->GetOption(Settings::AppSettings::ID::AutoPlay)->GetValueAsBool() : false;
 
@@ -153,7 +152,7 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
                     : Helpers::Wx::Files::GetFileContentFromDisk(filepath);
 
             inspectTune = (infoTuneBufferHolder != nullptr) ? std::make_unique<SidTune>(infoTuneBufferHolder->buffer[0], infoTuneBufferHolder->size[0]) : nullptr;
-            tuneIsValid = inspectTune != nullptr && inspectTune->getStatus() && !(skipProblematicOpl && inspectTune->getInfo()->fmOpl());
+            tuneIsValid = inspectTune != nullptr && inspectTune->getStatus();
         }
 
         if (tuneIsValid)
@@ -238,7 +237,7 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
                     duration = embeddedDuration;
                 }
 
-                mainSongNodeNew = &_ui->treePlaylist->AddMainSong(Helpers::Wx::StringFromWin1252(songTitle.ToStdString()), filepath, defaultSubsong, duration, hvscInfoMain.hvscPath, hvscInfoMain.md5, inspectTune->getInfo()->fmOpl(), author, copyright, nodeRom, playable, musCompanionStrFilePath);
+                mainSongNodeNew = &_ui->treePlaylist->AddMainSong(Helpers::Wx::StringFromWin1252(songTitle.ToStdString()), filepath, defaultSubsong, duration, hvscInfoMain.hvscPath, hvscInfoMain.md5, author, copyright, nodeRom, playable, musCompanionStrFilePath);
             }
 
             if (playable)
@@ -329,14 +328,7 @@ void FramePlayer::SendFilesToPlaylist(const wxArrayString& files, bool clearPrev
                 const PlaylistTreeModelNode* subsongItemData = _ui->treePlaylist->GetEffectiveInitialSubsong(*mainSongNodeNew);
                 if (subsongItemData != nullptr) // Can be nullptr if the main song is not playable (e.g., missing ROM).
                 {
-                    if (subsongItemData->oplProblematic)
-                    {
-                        shouldAutoPlay = false;
-                    }
-                    else
-                    {
-                        shouldAutoPlay = subsongItemData->GetTag() != PlaylistTreeModelNode::ItemTag::Normal || !TryPlayPlaylistItem(*mainSongNodeNew);
-                    }
+                    shouldAutoPlay = subsongItemData->GetTag() != PlaylistTreeModelNode::ItemTag::Normal || !TryPlayPlaylistItem(*mainSongNodeNew);
                 }
             }
         }

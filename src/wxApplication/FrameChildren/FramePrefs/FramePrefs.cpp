@@ -241,8 +241,6 @@ void FramePrefs::FillPropertyGrid()
             const int selection = _app.currentSettings->GetOption(SettingId)->GetValueAsInt();
             prop->SetChoiceSelection(selection);
         }
-
-        AddWrappedPropToPage(Settings::AppSettings::ID::SkipProblematicOplTunes, TypeSerialized::Int, new wxBoolProperty(Strings::Preferences::OPT_SKIP_PROBLEMATIC_OPL_TUNES), *page, Effective::Immediately, Strings::Preferences::DESC_SKIP_PROBLEMATIC_OPL_TUNES);
     }
 
     // Visual
@@ -598,10 +596,6 @@ void FramePrefs::OnButtonApply(wxCommandEvent& /*evt*/)
                         {
                             _framePlayer.UnregisterMediaKeys({});
                         }
-                    }
-                    else if (prop.first == Settings::AppSettings::ID::SkipProblematicOplTunes)
-                    {
-                        requiresAppRestart = !_framePlayer.TryPurgeProblematicOplFromPlaylist({});
                     }
 
                     break;

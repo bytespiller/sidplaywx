@@ -45,7 +45,6 @@ namespace Settings
 			static constexpr const char* const SkipShorter = "SkipShorter";
 			static constexpr const char* const PopSilencer = "PopSilencer";
 			static constexpr const char* const DragDropMode = "DragDropMode";
-			static constexpr const char* const SkipProblematicOplTunes = "SkipProblematicOplTunes";
 
 			static constexpr const char* const RepeatMode = "RepeatMode";
 			static constexpr const char* const RepeatModeIncludeSubsongs = "RepeatModeIncludeSubsongs";
@@ -199,7 +198,6 @@ namespace Settings
 				DefaultOption(ID::SkipShorter, 0),
 				DefaultOption(ID::PopSilencer, 100),
 				DefaultOption(ID::DragDropMode, static_cast<int>(DragDropMode::Dual)),
-				DefaultOption(ID::SkipProblematicOplTunes, false),
 
 				DefaultOption(ID::SystemTheme, static_cast<int>(SystemTheme::Auto)),
 				DefaultOption(ID::SelectionFollowsPlayback, true),

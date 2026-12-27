@@ -280,27 +280,6 @@ void FramePlayer::UnregisterMediaKeys(PassKey<FramePrefs>)
     UnregisterMediaKeys();
 }
 
-bool FramePlayer::TryPurgeProblematicOplFromPlaylist(PassKey<FramePrefs>)
-{
-    const PlaylistTreeModelNodePtrArray& __nodes = _ui->treePlaylist->GetSongs();
-    const int total = std::count_if(__nodes.cbegin(), __nodes.cend(), [](const PlaylistTreeModelNodePtr& node) { return node->oplProblematic; });
-
-    if (total > 0 && !_problematicOplTainted)
-    {
-        for (int i = 0; i < total; ++i)
-        {
-            const PlaylistTreeModelNodePtrArray& nodes = _ui->treePlaylist->GetSongs();
-            PlaylistTreeModelNode* const nodeToDelete = std::find_if(nodes.cbegin(), nodes.cend(), [](const PlaylistTreeModelNodePtr& node) { return node->oplProblematic; })->get();
-            _ui->treePlaylist->Remove(nodeToDelete);
-        }
-
-        wxMessageBox(wxString::Format("Removed %i OPL tunes from your playlist, future additions will be ignored.", total), Strings::FramePlayer::WINDOW_TITLE);
-        return true;
-    }
-
-    return total == 0;
-}
-
 void FramePlayer::TriggerPlayButton(PassKey<FrameEmuPresets>)
 {
     OnButtonPlayPause();
@@ -498,17 +477,8 @@ void FramePlayer::DeferredInit()
                 // Pre-select the song
                 if (targetItemNode != nullptr)
                 {
-                    if (targetItemNode->oplProblematic)
-                    {
-                        // Just passively select to not lose the playlist position
-                        _ui->treePlaylist->EnsureVisible(*targetItemNode);
-                        _ui->treePlaylist->Select(*targetItemNode);
-                    }
-                    else
-                    {
-                        TryPlayPlaylistItem(*targetItemNode);
-                        OnButtonStop();
-                    }
+                    TryPlayPlaylistItem(*targetItemNode);
+                    OnButtonStop();
                 }
             }
         }
