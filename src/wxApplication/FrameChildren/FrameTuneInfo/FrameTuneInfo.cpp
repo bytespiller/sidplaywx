@@ -199,6 +199,55 @@ void FrameTuneInfo::UpdateInfo(const PlaylistTreeModelNode* const node)
 
 	SetPropertyValue(Strings::TuneInfo::TUNE_TYPE, sidInfo.formatString());
 
+	{ // Panning
+
+		wxString panningDesc("-");
+		if (sidInfo.hasPanning())
+		{
+			wxString layout;
+			switch (sidInfo.panLayout())
+			{
+				case SidTuneInfo::panlayout_t::PANLAYOUT_STANDARD:
+					layout = "00 (Standard)";
+					break;
+				case SidTuneInfo::panlayout_t::PANLAYOUT_LCR:
+					layout = "01 (L/C/R)";
+					break;
+				case SidTuneInfo::panlayout_t::PANLAYOUT_CENTERFIRST:
+					layout = "10 (Center First)";
+					break;
+				case SidTuneInfo::panlayout_t::PANLAYOUT_CENTERED:
+					layout = "11 (Fully Centered)";
+					break;
+				default:
+					layout = "unknown";
+			}
+
+			wxString mode;
+			switch (sidInfo.panMode())
+			{
+				case SidTuneInfo::panmode_t::PANMODE_DIRECT:
+					mode = "00 (Direct)";
+					break;
+				case SidTuneInfo::panmode_t::PANMODE_REVERSE:
+					mode = "01 (Reverse)";
+					break;
+				case SidTuneInfo::panmode_t::PANMODE_GROUP:
+					mode = "10 (Group)";
+					break;
+				case SidTuneInfo::panmode_t::PANMODE_SPREAD:
+					mode = "11 (Spread)";
+					break;
+				default:
+					layout = "unknown";
+			}
+
+			panningDesc = wxString::Format("Layout %s, Mode %s", layout, mode);
+		}
+
+		SetPropertyValue(Strings::TuneInfo::TUNE_PANNING, panningDesc.ToStdString());
+	}
+
 	// HVSC
 	const Stil::Info& stilInfo = (_stil.IsLoaded() && node != nullptr) ? _stil.Get(node->hvscPath.ToStdString()) : Stil::Info();
 	const int subsong = sidInfo.currentSong();

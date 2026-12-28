@@ -92,6 +92,8 @@ namespace FrameElements
 					AddProperty(page, name);
 				}
 
+				AddProperty(page, Strings::TuneInfo::TUNE_PANNING);
+
 				AddProperty(page, Strings::TuneInfo::TUNE_MODEL_C64);
 				AddProperty(page, Strings::TuneInfo::TUNE_TYPE);
 				AddProperty(page, Strings::TuneInfo::TUNE_ROM);

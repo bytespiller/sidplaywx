@@ -231,6 +231,7 @@ namespace Strings
 		inline constexpr const char* const TUNE_MODEL_C64("Clock speed");
 		inline constexpr const char* const TUNE_TYPE("Type");
 		inline constexpr const char* const TUNE_ROM("ROM required");
+		inline constexpr const char* const TUNE_PANNING("SID panning");
 
 		inline constexpr const char* const CATEGORY_HVSC("STIL");
 		inline constexpr const char* const HVSC_CANONICAL("HVSC");
