@@ -325,6 +325,21 @@ void FrameEmuPresets::Apply()
                     throw Strings::Internal::UNHANDLED_SWITCH_CASE;
             }
         }
+        else if (defaultOption->name.IsSameAs(Settings::AppSettings::ID::DefaultOplModel))
+        {
+            const Settings::AppSettings::DefaultOplModel sel = static_cast<Settings::AppSettings::DefaultOplModel>(std::get<int>(widget->GetValue()));
+            switch (sel)
+            {
+                case Settings::AppSettings::DefaultOplModel::OPL1:
+                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultOplModel::OPL1));
+                    break;
+                case Settings::AppSettings::DefaultOplModel::OPL2:
+                    _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(static_cast<int>(Settings::AppSettings::DefaultOplModel::OPL2));
+                    break;
+                default:
+                    throw Strings::Internal::UNHANDLED_SWITCH_CASE;
+            }
+        }
         else
         {
             _app.currentSettings->GetOption(defaultOption->name)->UpdateValue(widget->GetValue());

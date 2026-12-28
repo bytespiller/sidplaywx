@@ -350,6 +350,19 @@ void FramePrefs::FillPropertyGrid()
                 prop->SetChoiceSelection(selection);
             }
 
+            // Default OPL model
+            {
+                wxArrayString defaultOplModelOptions;
+                defaultOplModelOptions.push_back(Strings::Preferences::ITEM_DEFAULT_OPL_MODEL_OPL1);
+                defaultOplModelOptions.push_back(Strings::Preferences::ITEM_DEFAULT_OPL_MODEL_OPL2);
+
+                const char* SettingId = Settings::AppSettings::ID::DefaultOplModel;
+                wxPGProperty* prop = new wxEnumProperty(Strings::Preferences::OPT_DEFAULT_OPL_MODEL, SettingId, defaultOplModelOptions);
+                AddWrappedPropToPage(SettingId, TypeSerialized::Int, prop, *page, Effective::Immediately, Strings::Preferences::DESC_DEFAULT_OPL_MODEL);
+                const int selection = _app.currentSettings->GetOption(SettingId)->GetValueAsInt();
+                prop->SetChoiceSelection(selection);
+            }
+
             // Combined waveforms strength
             {
                 wxArrayString defaultCwsOptions;

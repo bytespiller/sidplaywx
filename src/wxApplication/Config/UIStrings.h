@@ -372,6 +372,11 @@ namespace Strings
 		inline constexpr const char* const ITEM_DEFAULT_SID_MODEL_FORCE_6581("Force MOS 6581");
 		inline constexpr const char* const ITEM_DEFAULT_SID_MODEL_FORCE_8580("Force CSG 8580");
 
+		inline constexpr const char* const OPT_DEFAULT_OPL_MODEL("OPL model");
+		inline constexpr const char* const DESC_DEFAULT_OPL_MODEL("Yamaha FM OPL sound chip to use.\n\n- Default is OPL2 for maximum compatibility.\n- Ongoing playback will stop when changing this setting.");
+		inline constexpr const char* const ITEM_DEFAULT_OPL_MODEL_OPL1("YM3526 (OPL)");
+		inline constexpr const char* const ITEM_DEFAULT_OPL_MODEL_OPL2("YM3812 (OPL2)");
+
 		inline constexpr const char* const OPT_NTSC_C64_MODEL_MUS("Use NTSC for MUS");
 		inline constexpr const char* const DESC_NTSC_C64_MODEL_MUS("Old MUS-format tunes were predominately created on NTSC C64 models and thus sound too slow on PAL models.\n\nNote: ongoing playback will stop when changing this setting.");
 

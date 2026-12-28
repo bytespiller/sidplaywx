@@ -91,6 +91,15 @@ namespace FrameElements
 			));
 			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
 
+			widgets.emplace_back(std::make_unique<Dropdown>(Settings::AppSettings::ID::DefaultOplModel, Strings::Preferences::OPT_DEFAULT_OPL_MODEL, wxEmptyString, parent,
+				wxArrayString
+				{
+					Strings::Preferences::ITEM_DEFAULT_OPL_MODEL_OPL1,
+					Strings::Preferences::ITEM_DEFAULT_OPL_MODEL_OPL2,
+				}
+			));
+			parent->GetSizer()->AddSpacer(VERTICAL_SPACER);
+
 			widgets.emplace_back(std::make_unique<Dropdown>(Settings::AppSettings::ID::CombinedWaveformsStrength, Strings::Preferences::OPT_COMBINED_WAVEFORMS_STRENGTH, Strings::Preferences::DESC_COMBINED_WAVEFORMS_STRENGTH, parent,
 				wxArrayString
 				{

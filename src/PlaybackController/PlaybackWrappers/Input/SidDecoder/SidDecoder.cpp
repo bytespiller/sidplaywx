@@ -150,9 +150,6 @@ bool SidDecoder::TryInitEmulation(const SidConfig& sidConfig, const FilterConfig
 
     _filterConfigCache = std::make_unique<FilterConfig>(filterConfig);
 
-    // TODO: see about SidConfig::opl_model_t
-    // TODO: see about SidConfig::forceOpl
-
     _sidEngine.zeroXyHack(_filterConfigCache->zeroXY);
 
     _rs.filter6581Curve(_filterConfigCache->filter6581Curve);

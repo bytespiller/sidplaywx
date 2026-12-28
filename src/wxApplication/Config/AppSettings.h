@@ -61,6 +61,7 @@ namespace Settings
 
 			static constexpr const char* const DefaultC64Model = "DefaultC64Model";
 			static constexpr const char* const DefaultSidModel = "DefaultSidModel";
+			static constexpr const char* const DefaultOplModel = "DefaultOplModel";
 			static constexpr const char* const UseNtscForMus = "UseNtscForMus";
 			static constexpr const char* const ZeroXY = "ZeroXY";
 			static constexpr const char* const NoiseLevel = "NoiseLevel";
@@ -145,6 +146,12 @@ namespace Settings
 			Force_MOS8580
 		};
 
+		enum class DefaultOplModel
+		{
+			OPL1 = 0,
+			OPL2
+		};
+
 		enum class CombinedWaveformsStrength
 		{
 			AVERAGE,
@@ -210,6 +217,7 @@ namespace Settings
 
 				DefaultOption(ID::DefaultC64Model, static_cast<int>(DefaultC64Model::Prefer_PAL)),
 				DefaultOption(ID::DefaultSidModel, static_cast<int>(DefaultSidModel::Prefer_MOS6581)),
+				DefaultOption(ID::DefaultOplModel, static_cast<int>(DefaultOplModel::OPL2)),
 				DefaultOption(ID::CombinedWaveformsStrength, static_cast<int>(CombinedWaveformsStrength::AVERAGE)),
 				DefaultOption(ID::UseNtscForMus, true),
 				DefaultOption(ID::ZeroXY, true),

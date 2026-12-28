@@ -134,6 +134,7 @@ PlaybackController::SwitchAudioDeviceResult PlaybackController::TrySwitchPlaybac
                                      (newConfig.audioConfig.channelCount != _portAudioOutput->GetAudioConfig().channelCount) || // due to SidMixer
                                      (newConfig.sidConfig.defaultC64Model != _sidDecoder->GetSidConfig().defaultC64Model) ||
                                      (newConfig.sidConfig.defaultSidModel != _sidDecoder->GetSidConfig().defaultSidModel) ||
+                                     (newConfig.sidConfig.oplModel != _sidDecoder->GetSidConfig().oplModel) ||
                                      (newConfig.sidConfig.forceC64Model != _sidDecoder->GetSidConfig().forceC64Model) ||
                                      (newConfig.sidConfig.forceSidModel != _sidDecoder->GetSidConfig().forceSidModel) ||
                                      (newConfig.filterConfig.combinedWaveformsStrength != _sidDecoder->GetFilterConfig().combinedWaveformsStrength) ||
@@ -523,9 +524,8 @@ SidConfig::sid_model_t PlaybackController::GetCurrentlyEffectiveSidModel(unsigne
     return effectiveSidChipModel;
 }
 
-std::string PlaybackController::GetCurrentTuneOplModelString(bool includeEffective) const
+std::string PlaybackController::GetSelectedOplModelString() const
 {
-    // TODO: includeEffective (need override option in Prefs & EmuPresets)
     switch (_sidDecoder->GetSidConfig().oplModel)
     {
         case SidConfig::opl_model_t::YM3526:
@@ -546,7 +546,7 @@ std::string PlaybackController::GetCurrentTuneChipsDescription(bool includeEffec
     // Indicate OPL
     if (tuneInfo.fmOpl())
     {
-        retString = GetCurrentTuneOplModelString(includeEffective) + " + ";
+        retString = GetSelectedOplModelString() + " + ";
     }
 
     // Indicate SID model used by the tune (single or multiple)

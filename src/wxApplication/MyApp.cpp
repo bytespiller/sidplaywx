@@ -92,6 +92,25 @@ namespace
         bool forceSidModel = false;
     };
 
+    struct ExtractedOplModelSetting
+    {
+        ExtractedOplModelSetting() = delete;
+        explicit ExtractedOplModelSetting(Settings::AppSettings& settings)
+        {
+            using DefaultOplModel = Settings::AppSettings::DefaultOplModel;
+
+            const int intValue = settings.GetOption(Settings::AppSettings::ID::DefaultOplModel)->GetValueAsInt();
+            const DefaultOplModel defaultModelOption = static_cast<DefaultOplModel>(intValue);
+
+            if (defaultModelOption == Settings::AppSettings::DefaultOplModel::OPL1)
+            {
+                defaultOplModel = SidConfig::opl_model_t::YM3526;
+            }
+        }
+
+        SidConfig::opl_model_t defaultOplModel = SidConfig::opl_model_t::YM3812; // OPL2 default
+    };
+
     PortAudioOutput::AudioConfig LoadAudioConfig(Settings::AppSettings& settings)
     {
         PortAudioOutput::AudioConfig audioConfig;
@@ -121,6 +140,9 @@ namespace
         const ExtractedC64ModelSetting c64ModelSetting(settings);
         baseSidConfig.defaultC64Model = c64ModelSetting.defaultC64Model;
         baseSidConfig.forceC64Model = c64ModelSetting.forceC64Model;
+
+        const ExtractedOplModelSetting oplModelSetting(settings);
+        baseSidConfig.oplModel = oplModelSetting.defaultOplModel;
 
         baseSidConfig.digiBoost = settings.GetOption(Settings::AppSettings::ID::DigiBoost)->GetValueAsBool();
         baseSidConfig.powerOnDelay = 16; // Force predictable powerOnDelay, 16 should be minimal stable value and also so low (microseconds) that we don't have to account for it.

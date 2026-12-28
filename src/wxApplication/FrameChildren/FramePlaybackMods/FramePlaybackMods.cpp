@@ -117,7 +117,7 @@ void FramePlaybackMods::UpdateUiState()
     // OPL chip
     _ui->oplToggle.chkOplChip->SetValue(!playback.IsOplMuted());
     _ui->oplToggle.chkOplChip->Enable(changeable && playback.IsFmOplInstalled());
-    _ui->oplToggle.chkOplChip->SetLabelText(playback.GetCurrentTuneOplModelString(true));
+    _ui->oplToggle.chkOplChip->SetLabelText(playback.GetSelectedOplModelString());
 
     // Indicate effective SID chip in captions
     {
